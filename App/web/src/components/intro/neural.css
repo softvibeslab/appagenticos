@@ -5,7 +5,12 @@
 .nn-circuit { width:min(94%,560px,125vh); height:auto; overflow:visible; }
 .nn-circuit path { fill:none; stroke:currentColor; stroke-linejoin:round; stroke-linecap:round; }
 .nn-circuit circle { fill:currentColor; }
-.nn-branches { color:var(--color-menta); stroke-width:.8; }
+.nn-circuit { max-height:100%; }
+.nn-circuit .nn-cortex { fill:var(--color-grafito-alto); stroke:var(--color-menta); stroke-width:2.1; }
+.nn-circuit .nn-stem { fill:var(--color-bosque); stroke:var(--color-menta); stroke-width:1.6; }
+.nn-circuit .nn-folds { color:var(--color-menta); stroke-width:2.2; }
+.nn-circuit .nn-folia { color:var(--color-cristal); stroke-width:1.4; }
+.nn-branches { color:var(--color-menta); stroke-width:.8; opacity:.6; }
 .nn-branches .nn-wires { opacity:.42; }
 .nn-branches .nn-dots { color:var(--color-cristal); stroke-width:2; opacity:.82; }
 .nn-caption { fill:var(--color-cristal); font:600 9px var(--font-mono); letter-spacing:.17em; }
