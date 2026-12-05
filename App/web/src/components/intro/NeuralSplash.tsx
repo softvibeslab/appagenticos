@@ -58,7 +58,7 @@ export function NeuralSplash({ launch=false }: { launch?:boolean }) {
     const visibility=()=>{if(document.hidden)stop();};
     const frame=requestAnimationFrame(()=>{
       if(launch){const stamp=String(performance.timeOrigin);try{if(sessionStorage.getItem('agenticos:launch-document')===stamp)return;sessionStorage.setItem('agenticos:launch-document',stamp);}catch{/* Root layout survives route changes. */}}
-      el.dataset.playing='true';timer=window.setTimeout(stop,3000);
+      el.dataset.playing='true';timer=window.setTimeout(stop,4000);
       window.addEventListener('keydown',key,true);el.addEventListener('click',stop);media.addEventListener('change',stop);document.addEventListener('visibilitychange',visibility);
     });
     return ()=>{cancelAnimationFrame(frame);stop();};

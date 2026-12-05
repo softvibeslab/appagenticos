@@ -1,7 +1,7 @@
 .nn-host { display:grid; place-items:center; width:100%; position:relative; isolation:isolate; background:radial-gradient(ellipse at center,var(--color-grafito),var(--color-negro) 72%); }
 .nn-preview { height:clamp(220px,32vw,360px); }
 .nn-launch { display:none; position:fixed; inset:0; z-index:100; }
-.nn-launch[data-playing] { display:grid; animation:nn-exit 3000ms linear both; }
+.nn-launch[data-playing] { display:grid; animation:nn-exit 210ms linear 3790ms both; }
 .nn-circuit { width:min(94%,560px,125vh); max-height:100%; height:auto; overflow:visible; }
 .nn-grain { fill:none; stroke-linecap:round; }
 .nn-grain-0 { stroke:var(--color-esmeralda); stroke-width:1.6; }
@@ -23,5 +23,5 @@
 @keyframes nn-receive { 0% {opacity:0} 12%,30% {opacity:1;fill:var(--color-cristal)} 100% {opacity:.83} }
 @keyframes nn-relay { 0%,100% {opacity:0} 15%,45% {opacity:1} }
 @keyframes nn-light { from {opacity:0} to {opacity:1} }
-@keyframes nn-exit { 0%,93% {opacity:1} to {opacity:0;visibility:hidden} }
+@keyframes nn-exit { from {opacity:1} to {opacity:0;visibility:hidden} }
 @media(prefers-reduced-motion:reduce){ .nn-launch[data-playing]{display:none} .nn-preview * { animation:none!important; } }
