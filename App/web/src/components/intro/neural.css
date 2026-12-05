@@ -5,12 +5,17 @@
 .nn-circuit { width:min(94%,560px,125vh); height:auto; overflow:visible; }
 .nn-circuit path { fill:none; stroke:currentColor; stroke-linejoin:round; stroke-linecap:round; }
 .nn-circuit circle { fill:currentColor; }
-.nn-branches { color:var(--color-menta); opacity:.4; stroke-width:.8; }
+.nn-branches { color:var(--color-menta); stroke-width:.8; }
+.nn-branches .nn-wires { opacity:.42; }
+.nn-branches .nn-dots { color:var(--color-cristal); stroke-width:2; opacity:.82; }
+.nn-caption { fill:var(--color-cristal); font:600 9px var(--font-mono); letter-spacing:.17em; }
+.nn-host[data-playing] .nn-branches g { animation:nn-light var(--duration) ease-out var(--delay) both; }
+.nn-host[data-playing] .nn-branches path { stroke-dasharray:none; animation:none; }
 .nn-spine { color:var(--color-verde); stroke-width:1.25; }
 .nn-spine path { opacity:.62; }
 .nn-lead { color:var(--color-cristal); stroke-width:1.35; }
 .nn-signature { font:600 18px var(--font-display); fill:var(--color-blanco); }
-.nn-host[data-playing] .nn-circuit path { stroke-dasharray:1; animation:nn-wire var(--duration) linear var(--delay) both; }
+.nn-host[data-playing] .nn-circuit path[pathLength] { stroke-dasharray:1; animation:nn-wire var(--duration) linear var(--delay) both; }
 .nn-host[data-playing] .nn-circuit circle { animation:nn-light 150ms ease-out calc(var(--delay) + var(--duration) - 50ms) both; }
 .nn-host[data-playing] .nn-signature { animation:nn-light 260ms ease-out 2100ms both; }
 .nn-skip { display:none; position:absolute; right:10px; bottom:max(4px,env(safe-area-inset-bottom)); min-height:44px; padding:0 12px; font:.72rem var(--font-mono); color:var(--color-niebla); }

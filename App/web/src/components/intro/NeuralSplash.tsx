@@ -6,12 +6,26 @@ const motto = 'Personas + IA, creando juntos';
 // Coordinates share the wordmark's frame: the spine crosses its letters,
 // then folds back to the + that connects the two parts of the signature.
 const spine = [[20,98],[67,78],[112,100],[157,83],[208,94],[252,78],[305,96],[354,75],[400,89]];
-const branches = [[1,50,46,99,55],[2,117,132,165,120],[3,177,49,223,60],[5,259,125,291,133],[6,313,53,349,45],[7,374,120,406,109]];
+// One input fans out into seven signal lanes and converges on one output.
+// Batch each column into two SVG paths: no per-frame JS or per-edge DOM nodes.
+const columns = Array.from({length:13}, (_,i) => {
+  if (i === 0 || i === 12) return [spine[i === 0 ? 0 : 8]];
+  const spread = 55 * Math.sin(Math.PI*i/12);
+  return Array.from({length:7}, (_,j) => [Math.round(20+i*380/12+4*Math.sin(i*3+j*2)), Math.round(93+(j-3)*spread/3+4*Math.cos(i+j*3))]);
+});
+const mesh = columns.slice(1).map((nodes,i) => {
+  const links:string[] = [];
+  for (const [a,start] of columns[i].entries()) for (const [b,end] of nodes.entries()) {
+    if (i === 0 || nodes.length === 1 || Math.abs(a-b)<=1) links.push(`M${start}L${end}`);
+  }
+  return { wires:links.join(''), dots:nodes.map(([x,y])=>`M${x-1.6},${y}h3.2`).join('') };
+});
 const timing = (delay:number, duration:number): CSSProperties => ({'--delay':`${delay}ms`,'--duration':`${duration}ms`} as CSSProperties);
 function Circuit() {
   return <svg viewBox="0 0 420 200" className="nn-circuit" role="img" aria-label={`AgenticOS. ${motto}`}>
-    <g className="nn-branches">{branches.map(([i,x,y,u,v])=><g key={i} style={timing(440+i*145,390)}>
-      <path pathLength="1" d={`M${spine[i]} L${x},${y} L${u},${v} L${spine[i+1]}`}/><circle cx={x} cy={y} r="2.5"/><circle cx={u} cy={v} r="2"/>
+    <text x="210" y="24" textAnchor="middle" className="nn-caption">AMPLIFICADOR COGNITIVO</text>
+    <g className="nn-branches">{mesh.map(({wires,dots},i)=><g key={i} style={timing(300+i*100,220)}>
+      <path className="nn-wires" d={wires}/><path className="nn-dots" d={dots}/>
     </g>)}</g>
     <image href="/brand/neural-wordmark.svg" x="30" y="40" width="360" height="96"/>
     <g className="nn-spine">{spine.map(([x,y],i)=><g key={x} style={timing(250+i*155,155)}>
