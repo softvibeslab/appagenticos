@@ -1,0 +1,31 @@
+# Dependencias, builds y cachés
+**/node_modules/
+**/.next/
+**/.data/
+**/coverage/
+**/__pycache__/
+*.tsbuildinfo
+.DS_Store
+._*
+
+# Secretos y datos operativos
+.env
+.env.*
+**/.env
+**/.env.*
+!**/.env.example
+*.pem
+*.key
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.log
+catalogo/dashboard/config.json
+catalogo/dashboard/data/
+
+# Temporales de herramientas
+**/*.browser-check.json
+**/*.finalize.json
+**/*.finalize-summary.json
+**/*.delivery.json
