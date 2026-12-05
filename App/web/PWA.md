@@ -1,5 +1,15 @@
 # Instalación discreta de AgenticOS
 
+## Actualización visual: pwa-brand-20261205
+
+Mini banner inspirado en una ficha de instalación: isotipo Nodo oficial de brand-kit (idéntico a public/brand/favicon.svg), wordmark AgenticOS y descriptor by Softvibes. CTA Verde Agente con base Esmeralda, relieve y desplazamiento de 3 px al presionar. Es un efecto visual, no un requisito de mantener pulsado. Con movimiento reducido no se desplaza.
+
+El banner sigue en flujo y sin superposición; altura menor de 72 px en las pruebas. Se verificó ausencia de desbordamiento a 320/390 px, presión visual, movimiento reducido y el flujo existente de instalación. Perfil usa la misma composición y el lema vigente. No cambia la lógica de primera visita ni la detección de instalación.
+
+Release actual: `/opt/agenticos-main/releases/pwa-brand-20261205`; imagen `agenticos-main:pwa-brand-20261205`. La release anterior `pwa-subtle-20261205` queda disponible para rollback de código, conservando datos.
+
+Las secciones siguientes documentan el comportamiento funcional que se mantiene; la altura y release vigentes son las de esta actualización.
+
 ## Versión actual: pwa-subtle-20261205
 
 - Franja pequeña dentro del flujo de portada, login e Inicio. Sin posición fija, modal, sombra flotante ni superposición sobre contenido.

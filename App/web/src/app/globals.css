@@ -87,3 +87,39 @@ body {
 .legal-prose table { width: 100%; border-collapse: collapse; font-size: .9rem; margin-top: .75rem; }
 .legal-prose th, .legal-prose td { border: 1px solid var(--color-acero); padding: .6rem .75rem; text-align: left; vertical-align: top; }
 .legal-prose th { color: var(--color-blanco); background: var(--color-grafito); font-weight: 600; }
+
+/* Branded install surface: quiet, in-flow, no glow on the logo. */
+.install-banner {
+  background: linear-gradient(110deg, var(--color-grafito), var(--color-grafito-alto));
+}
+.install-cta {
+  display: inline-flex;
+  min-height: 44px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 16px;
+  border: 1px solid var(--color-menta);
+  border-radius: 999px;
+  background: var(--color-verde);
+  color: var(--color-negro);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+  box-shadow: 0 3px 0 var(--color-esmeralda), inset 0 1px 0 var(--color-cristal);
+  transition: transform 140ms ease;
+}
+@media (hover: hover) {
+  .install-cta:hover:not(:disabled) { background: var(--color-menta); transform: translateY(-1px); }
+}
+.install-cta:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 var(--color-esmeralda), inset 0 1px 0 var(--color-cristal);
+}
+.install-cta:disabled { cursor: wait; opacity: .65; }
+@media (prefers-reduced-motion: reduce) {
+  .install-cta:hover:not(:disabled), .install-cta:active:not(:disabled) { transform: none; }
+}
