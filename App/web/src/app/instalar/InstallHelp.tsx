@@ -36,7 +36,7 @@ export function InstallHelp() {
       <ul className="mt-4 list-disc space-y-2 pl-5 text-sm text-niebla">
         <li>Necesitas internet para entrar y consultar o guardar tu contexto. No almacenamos páginas privadas en una caché offline.</li>
         <li>En algunos dispositivos tendrás que iniciar sesión otra vez al abrir la app instalada.</li>
-        <li>La bienvenida se muestra solo en tu primera visita y no vuelve a insistir. Si no se detecta una instalación, la opción sigue disponible en Perfil.</li>
+        <li>La franja permanece hasta que la cierres o se detecte la instalación. Cerrar la franja no quita la opción de Perfil. Si se detecta que ya instalaste la app, se ocultan ambas.</li>
         <li>Instalar no guarda respuestas sin confirmar. Usa Guardar antes de salir de la entrevista.</li>
         <li>La instalación pertenece al dominio actual. Si después cambiamos de dominio, puede ser necesario instalarla nuevamente.</li>
       </ul>

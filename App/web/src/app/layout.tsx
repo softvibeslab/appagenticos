@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { InstallProvider } from "@/components/pwa/InstallProvider";
+import { LaunchIntro } from "@/components/intro/Scene";
 import "./globals.css";
 
 const inter = localFont({
@@ -34,7 +35,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="es-MX" className={`${inter.variable} ${interTight.variable}`}>
-      <body className="min-h-dvh bg-negro text-blanco"><InstallProvider>{children}</InstallProvider></body>
+      <body className="min-h-dvh bg-negro text-blanco">
+        <LaunchIntro />
+        <InstallProvider>{children}</InstallProvider>
+      </body>
     </html>
   );
 }

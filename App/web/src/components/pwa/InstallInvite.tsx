@@ -1,5 +1,4 @@
 "use client";
-import { useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Download, X } from "lucide-react";
@@ -26,9 +25,9 @@ function InstallAction() {
 
 /** Compact branded welcome in document flow. Never overlays the page. */
 export function InstallInvite() {
-  const { ready, standalone, installed, showWelcome, message, dismiss, markWelcomeSeen } = useInstall();
+  const { ready, standalone, installed, showWelcome, message, dismiss } = useInstall();
   const visible = ready && !standalone && !installed && showWelcome;
-  useEffect(() => { if (visible) markWelcomeSeen(); }, [visible, markWelcomeSeen]);
+
   if (!visible) return null;
   return <aside aria-label="Instalar AgenticOS" data-install-invite className="install-banner border-y border-acero px-3 sm:px-5">
     <div className="mx-auto flex min-h-16 max-w-6xl items-center gap-2 py-2">

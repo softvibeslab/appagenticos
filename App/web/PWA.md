@@ -1,6 +1,10 @@
 # Instalación discreta de AgenticOS
 
-## Actualización visual: pwa-brand-20261205
+## Comportamiento vigente: instalación e intro
+
+La franja se muestra en cada visita a portada, acceso e Inicio hasta que el usuario pulsa la X o se detecta instalación. Un cierre solo oculta la franja; una instalación detectada oculta también la tarjeta de Perfil. El indicador antiguo de «vista» se ignora porque no distinguía impresión de cierre. Safari no ofrece detección universal entre navegadores. `/intro` permite comparar tres escenas; el arranque standalone usa el logo completo después de la pantalla nativa. El manifiesto proporciona imágenes estáticas nuevas a Android; el sistema decide cuándo actualizarlas.
+
+## Historial: actualización visual pwa-brand-20261205
 
 Mini banner inspirado en una ficha de instalación: isotipo Nodo oficial de brand-kit (idéntico a public/brand/favicon.svg), wordmark AgenticOS y descriptor by Softvibes. CTA Verde Agente con base Esmeralda, relieve y desplazamiento de 3 px al presionar. Es un efecto visual, no un requisito de mantener pulsado. Con movimiento reducido no se desplaza.
 

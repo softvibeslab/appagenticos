@@ -46,9 +46,12 @@ try {
   await wait("!!navigator.serviceWorker.controller");
   assert.deepEqual(await run('caches.keys()'),[]);
   const sw=await fetch(base+'/sw.js');assert.match(sw.headers.get('cache-control'),/no-store/);
+  await run("localStorage.setItem('agenticos:install-invite-seen','1')"); // legacy impression is not dismissal
+  await cdp('Page.navigate',{url:base+'/login'});
+  await wait("document.readyState==='complete' && !!document.querySelector('form') && !!document.querySelector('[data-install-invite]')");
   await run("document.querySelector('[aria-label=\"Cerrar invitación de instalación\"]').click()");
   await wait("!document.querySelector('[data-install-invite]')");
-  assert.equal(await run("localStorage.getItem('agenticos:install-invite-seen')"),'1');
+  assert.equal(await run("localStorage.getItem('agenticos:install-invite-dismissed')"),'1');
   await cdp('Page.navigate',{url:base+'/login'});
   await wait("document.readyState==='complete' && !!document.querySelector('form')");
   await new Promise(r=>setTimeout(r,500));
@@ -98,5 +101,5 @@ try {
   assert.equal(await run("!!document.querySelector('[data-profile-install], [data-install-invite]')"),false);
   const screenshot=await cdp('Page.captureScreenshot',{format:'png'});
   writeFileSync(path.join(process.env.PI_SCRATCH_DIR,'pwa-mobile.png'),Buffer.from(screenshot.data,'base64'));
-  console.log('PASS PWA: compact non-overlay strip, first visit only, profile independent of dismissal, detected installation hides controls, new slogan and existing install flow.');
+  console.log('PASS PWA: compact non-overlay strip, reappears across visits until explicitly dismissed, profile independent of dismissal, detected installation hides controls, new slogan and existing install flow.');
 } finally { await send('Target.disposeBrowserContext',{browserContextId});ws.close();writeFileSync(process.env.CONTEXT_UI_FIXTURE+'.done','done'); }
