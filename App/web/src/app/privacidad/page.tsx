@@ -53,6 +53,7 @@ export default function PrivacidadPage() {
       <p>Puedes solicitar la revocación de tu consentimiento, limitar el uso o divulgación y pedir la cancelación por correo a <PrivacyContact />. Se te informará de los efectos y de cualquier impedimento legal. No hay un botón de revocación de Muse ni de regeneración de token operativo en este piloto.</p>
     </LegalSection>
     <LegalSection id="cookies" title="8. Cookies, menores y cambios">
+      <p>Para no repetir la invitación de instalación, guardamos en este navegador una preferencia local durante siete días. No contiene respuestas de tu proyecto ni se envía al servidor. La instalación no habilita almacenamiento offline de páginas privadas.</p>
       <p>Se utilizan cookies esenciales de autenticación, no de publicidad. Puedes eliminarlas desde el navegador; esto cierra el acceso en ese navegador, pero no borra tu cuenta.</p>
       <p>El piloto está dirigido a mayores de 18 años. Si se detectan datos de menores, contacta al responsable.</p>
       <p>Las actualizaciones se publicarán en esta página con su fecha. Los cambios relevantes de finalidades o proveedores deberán informarse antes de aplicar nuevos tratamientos.</p>

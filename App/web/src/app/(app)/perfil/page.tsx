@@ -15,6 +15,7 @@ export default async function PerfilPage() {
   const context = memberContext.read(user.id).confirmed;
 
   const rows = [
+    { href: "/instalar", icon: Download, label: "Instalar AgenticOS en mi dispositivo" },
     { href: "/conecta-muse", icon: Waypoints, label: "Conexiones y accesos MCP", chip: <Chip tone="aviso" dot>Desconectado</Chip> },
     { href: "#", icon: Bell, label: "Preferencias de notificaciones" },
     { href: "#", icon: Globe, label: "Idioma (Español · es-MX)" },
