@@ -11,7 +11,7 @@ const guides = [
   { id: "other", title: "Windows y otros equipos", subtitle: "Chrome, Edge y otros navegadores", steps: ["En Chrome o Edge, toca Instalar si aparece o busca la opción de instalar este sitio como aplicación en su menú.", "Confirma el cuadro del navegador. Puedes anclar la app al inicio o a la barra de tareas si Windows lo ofrece.", "En Firefox u otro navegador, revisa si tu versión ofrece instalación. Si no, usa un navegador compatible o guarda un marcador; la web sigue funcionando."] },
 ];
 export function InstallHelp() {
-  const { ready, standalone, canInstall, busy, message, platform, install } = useInstall();
+  const { ready, standalone, installed, canInstall, busy, message, platform, install } = useInstall();
   return <div className="space-y-6">
     <header className="space-y-3">
       <Chip tone="neutro">App web instalable · PWA</Chip>
@@ -19,7 +19,7 @@ export function InstallHelp() {
       <p className="text-niebla">Instálala desde el navegador en tu teléfono o computadora. No necesitas App Store ni una descarga de Microsoft Store.</p>
     </header>
     <Card>
-      {ready && standalone ? <p className="font-semibold text-cristal">AgenticOS ya está instalada o abierta en modo app en este dispositivo.</p> : canInstall ? <Button disabled={busy} onClick={() => void install()}><Download aria-hidden className="size-5" />{busy ? "Abriendo instalador…" : "Instalar en este dispositivo"}</Button> : <p className="text-niebla">{ready ? "Este navegador no ofrece ahora un instalador automático. Sigue los pasos de abajo; puede que ya esté instalada o que debas usar el menú del navegador." : "Comprobando las opciones de tu navegador…"}</p>}
+      {ready && (standalone || installed) ? <p className="font-semibold text-cristal">{standalone ? "Estás usando AgenticOS en modo app." : "Este navegador registró una instalación de AgenticOS."}</p> : canInstall ? <Button disabled={busy} onClick={() => void install()}><Download aria-hidden className="size-5" />{busy ? "Abriendo instalador…" : "Instalar en este dispositivo"}</Button> : <p className="text-niebla">{ready ? "Este navegador no ofrece ahora un instalador automático. Sigue los pasos de abajo; puede que ya esté instalada o que debas usar el menú del navegador." : "Comprobando las opciones de tu navegador…"}</p>}
       <p role="status" aria-live="polite" className="mt-3 text-sm text-aviso">{message}</p>
       <p className="mt-3 text-sm text-niebla">La instalación requiere HTTPS y depende del navegador, su versión y las políticas de tu equipo. En navegación privada o navegadores internos puede no estar disponible.</p>
     </Card>
@@ -36,8 +36,8 @@ export function InstallHelp() {
       <ul className="mt-4 list-disc space-y-2 pl-5 text-sm text-niebla">
         <li>Necesitas internet para entrar y consultar o guardar tu contexto. No almacenamos páginas privadas en una caché offline.</li>
         <li>En algunos dispositivos tendrás que iniciar sesión otra vez al abrir la app instalada.</li>
+        <li>La bienvenida se muestra solo en tu primera visita y no vuelve a insistir. Si no se detecta una instalación, la opción sigue disponible en Perfil.</li>
         <li>Instalar no guarda respuestas sin confirmar. Usa Guardar antes de salir de la entrevista.</li>
-        <li>Si cierras la invitación, la ocultamos durante siete días en este navegador. Puedes volver aquí desde Perfil en cualquier momento.</li>
         <li>La instalación pertenece al dominio actual. Si después cambiamos de dominio, puede ser necesario instalarla nuevamente.</li>
       </ul>
       <Link href="/inicio" className="mt-5 inline-flex min-h-11 items-center text-cristal underline underline-offset-4">Volver a la app</Link>

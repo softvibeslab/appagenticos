@@ -6,6 +6,7 @@ import { memberContext } from "@/lib/member-context";
 import { requireSession } from "@/lib/session";
 import { displayName, initials } from "@/lib/display-name";
 import { SignOutButton } from "./SignOutButton";
+import { ProfileInstall } from "@/components/pwa/InstallInvite";
 
 export const metadata: Metadata = { title: "Mi perfil" };
 
@@ -15,7 +16,6 @@ export default async function PerfilPage() {
   const context = memberContext.read(user.id).confirmed;
 
   const rows = [
-    { href: "/instalar", icon: Download, label: "Instalar AgenticOS en mi dispositivo" },
     { href: "/conecta-muse", icon: Waypoints, label: "Conexiones y accesos MCP", chip: <Chip tone="aviso" dot>Desconectado</Chip> },
     { href: "#", icon: Bell, label: "Preferencias de notificaciones" },
     { href: "#", icon: Globe, label: "Idioma (Español · es-MX)" },
@@ -30,6 +30,7 @@ export default async function PerfilPage() {
   return (
     <>
       <PageHeader title="Mi perfil" subtitle="Tu cuenta, preferencias y control de tus datos" sample={false} />
+      <ProfileInstall />
 
       <Card>
         <div className="flex items-center gap-4">

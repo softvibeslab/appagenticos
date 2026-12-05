@@ -43,4 +43,4 @@ Line icons, 24px grid, 1.75px stroke, round caps and joins, color Verde Agente, 
 AI is shown as a system that orders (connected cards, nodes, a check), never as a humanoid robot. Subtle grid backgrounds and radial green glow rgba(46,245,155,.16–.25) only as atmosphere, never behind body text.
 
 ## Voice
-Spanish (Mexico), direct, practical, encouraging, "cero humo de gurú". Tagline: "Menos prompts, más sistemas."
+Spanish (Mexico), direct, practical, encouraging, "cero humo de gurú". Tagline vigente (actualizado por Roger): "Personas + IA, creando juntas".

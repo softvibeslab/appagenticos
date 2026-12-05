@@ -1,60 +1,39 @@
-# Hotfix: instalación de AgenticOS (PWA)
+# Instalación discreta de AgenticOS
 
-## Experiencia
+## Versión actual: pwa-subtle-20261205
 
-- Invitación no modal al abrir portada, login o Inicio; aparece tras un segundo. No interrumpe onboarding ni documentos legales.
-- «Instalar» solo cuando existe `beforeinstallprompt`. Se invoca el cuadro nativo únicamente tras tocar el botón, nunca automáticamente.
-- Si no hay evento: «Ver cómo instalar» lleva a `/instalar`.
-- Guías para iPhone/iPad Safari, Android, Mac Safari reciente/Chrome/Edge y Windows/otros navegadores. Nombres/opciones pueden variar por versión.
-- Perfil incluye «Instalar AgenticOS en mi dispositivo» para volver a la ayuda.
-- «Ahora no» o cerrar oculta la invitación 7 días en ese navegador mediante localStorage. No se envía esa preferencia al servidor.
-- `display-mode: standalone`, `navigator.standalone` y `appinstalled` evitan insistir cuando se detecta el modo instalado. No existe detección universal de instalaciones en otros navegadores.
+- Franja pequeña dentro del flujo de portada, login e Inicio. Sin posición fija, modal, sombra flotante ni superposición sobre contenido.
+- Bienvenida durante la primera visita de este navegador. Al mostrarse se recuerda localmente para no repetirla en futuras cargas. Puede cerrarse; se respetan los cierres de la versión anterior.
+- Perfil tiene una tarjeta de instalación independiente del cierre de bienvenida. Solo se muestra cuando no se detecta instalación o modo app.
+- Se detectan display-mode standalone, navigator.standalone y appinstalled. Se recuerda localmente una instalación confirmada; un nuevo beforeinstallprompt invalida esa memoria cuando el navegador vuelve a permitir instalar.
+- Safari no permite comprobar de forma universal desde una pestaña si existe una app instalada. Si el almacenamiento está bloqueado, la preferencia solo puede mantenerse durante la visita. No se promete detección absoluta de desinstalación.
+- Lema vigente: **Personas + IA, creando juntas** (portada, login y metadatos).
 
-## Compatibilidad y límites
+## Instalación
 
-Chrome/Edge compatibles ofrecen instalador nativo cuando cumplen sus criterios. Safari iOS/iPadOS requiere Compartir → Agregar a pantalla de inicio; Mac Safari 17+ en macOS compatible usa Agregar al Dock. Otros navegadores pueden ofrecer instalación o solo un acceso directo. Navegación privada, navegadores internos y equipos administrados pueden bloquearla.
+Chrome/Edge compatibles: el botón nativo solo se ofrece al recibir beforeinstallprompt, y se abre únicamente tras tocarlo. iPhone/iPad Safari: Compartir → Agregar a pantalla de inicio. Safari reciente de Mac: Agregar al Dock. Otros navegadores pueden ofrecer instalación o solo acceso directo. Guía pública en `/instalar`, accesible aunque se haya cerrado la bienvenida.
 
-No es una aplicación distribuida por App Store/Google Play/Microsoft Store. No se promete instalación nativa automática en todos los navegadores. La app instalada puede requerir iniciar sesión de nuevo. El dominio temporal y el definitivo representan instalaciones distintas.
+## Privacidad
 
-## Privacidad y red
+El worker continúa siendo exclusivamente de red, sin Cache Storage ni copias offline de páginas privadas. No intercepta `/api/*`, escrituras ni dominios externos. La app requiere internet. Las preferencias locales de bienvenida/instalación no incluyen datos del proyecto ni se envían al servidor; se eliminan al borrar los datos del sitio.
 
-El service worker es exclusivamente de red: no usa Cache Storage, IndexedDB ni guardado offline. No intercepta `/api/*`, métodos distintos de GET ni otros dominios. No altera login Google ni el guardado de contexto. Las páginas privadas no se almacenan como copia offline por esta función. El navegador conserva sus mecanismos normales de sesión/recursos.
+Instalar no guarda respuestas ni crea backups. El dominio actual y un futuro dominio definitivo representan instalaciones diferentes.
 
-La app necesita internet. Instalar no guarda respuestas de una entrevista ni crea backups. Registro del worker solo en producción y contexto seguro (HTTPS o localhost). `/sw.js` se sirve con no-store y scope `/`.
-
-## Archivos
-
-- `src/app/manifest.ts`: identidad, alcance, start_url `/inicio`, nombre y colores.
-- `public/brand/icon-192.png`, `icon-512.png`, `icon-maskable-512.png`: derivados del Nodo oficial.
-- `scripts/generate-pwa-icons.mjs`: regeneración usando sharp ya incluido por Next.
-- `src/components/pwa/`: proveedor de eventos y aviso.
-- `src/app/instalar/`: instrucciones públicas por plataforma.
-- `public/sw.js`: worker sin caché.
-- `src/app/layout.tsx`: metadatos Apple e integración global.
-
-## Verificar
+## Pruebas
 
 ```sh
-pnpm test:pwa
 pnpm typecheck
 pnpm lint
+pnpm test:pwa
+pnpm test:context
 pnpm build
 pnpm test:context:http
 ```
 
-Para probar controles con Chrome CDP en 9333 y datos sintéticos, usar el servidor aislado documentado en ONBOARDING.md y ejecutar `node tests/pwa-browser.mjs` con `CONTEXT_UI_FIXTURE` y `PI_SCRATCH_DIR`. La prueba simula beforeinstallprompt, appinstalled, iOS y standalone; no instala una app real en el sistema operativo.
+`tests/pwa-browser.mjs`, con el servidor temporal de ONBOARDING.md y Chrome CDP, comprueba: franja estática menor de 56 px a 390 px; contenido debajo, no superpuesto; lema nuevo; bienvenida no repetida al recargar; Perfil disponible tras cierre y oculto tras appinstalled o standalone simulados; guía iOS, botón nativo tras acción del usuario y ausencia de caché.
 
-La validación en Chrome y la simulación de instrucciones NO sustituyen una prueba física en iPhone, Android, Windows y Safari de Mac. Prueba manual recomendada: abrir la URL HTTPS, aceptar instalación según el navegador, abrir desde el icono, iniciar sesión y consultar el contexto; confirmar que la invitación no estorba al usar la app instalada.
+Estas simulaciones no sustituyen pruebas físicas en todos los dispositivos. El manifiesto, iconos, worker y metadatos Apple del hotfix inicial se conservan.
 
-No requiere migración de base de datos. Revertir la imagen anterior quita la interfaz de instalación; un worker ya registrado seguirá siendo solo red hasta ser actualizado o eliminado por el navegador. No borrar otros service workers de sitios ajenos.
+## Operación
 
-## Resultado del hotfix · 5 dic 2026
-
-- Publicado en https://agenticapp.softvibes.cloud; ayuda en `/instalar`.
-- Release e imagen `pwa-20261205`. Respaldo previo verificado; contenedor healthy; sin cambios de esquema.
-- Tipos, lint y build aprobados; siete pruebas Node (contexto/API/PWA) aprobadas en la imagen Linux.
-- Recorrido CDP con descarte, acción explícita del instalador, evento appinstalled e iOS/standalone simulados: aprobado.
-- Chrome sobre HTTPS público: `Page.getInstallabilityErrors` devolvió lista vacía; invitación y botón nativo Instalar visibles; service worker controlando la página.
-- Manifiesto, iconos y worker públicos 200, tipo MIME correcto; worker no-store.
-- No se realizó instalación real en dispositivos iPhone/Android/Windows/Safari. La compatibilidad manual depende de versión y políticas del dispositivo.
-- Commit de código: `9f84bdd1ddae86c5fbe09e8a430b0883168579b4` en `softvibeslab/appagenticos`.
+Release `/opt/agenticos-main/releases/pwa-subtle-20261205`, imagen `agenticos-main:pwa-subtle-20261205`. Sin migración de datos. Para volver al código anterior, usar compose desde la release `pwa-20261205`, sin restaurar bases antiguas. No cambiar ni borrar workers de sitios ajenos.

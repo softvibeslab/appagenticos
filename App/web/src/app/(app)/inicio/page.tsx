@@ -5,6 +5,7 @@ import { requireSession } from "@/lib/session";
 import { firstName } from "@/lib/display-name";
 import { memberContext } from "@/lib/member-context";
 import { steps } from "@/lib/context-schema";
+import { InstallInvite } from "@/components/pwa/InstallInvite";
 
 export const metadata: Metadata = { title: "Inicio" };
 export default async function InicioPage() {
@@ -13,6 +14,7 @@ export default async function InicioPage() {
   const context = state.confirmed;
   const hasDraft = state.revision > 0 && (!context || JSON.stringify(state.draft) !== JSON.stringify(context));
   return <>
+    <InstallInvite />
     <header className="space-y-2">
       <h1 className="font-display text-3xl font-extrabold sm:text-4xl">Hola, {context?.preferredName || firstName(user)}</h1>
       <p className="break-words text-lg">{context?.projectName || "Empecemos con tu proyecto"}</p>

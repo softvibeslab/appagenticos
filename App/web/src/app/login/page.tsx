@@ -5,6 +5,7 @@ import { Logo } from "@/components/brand/Logo";
 import { getSession } from "@/lib/session";
 import { emailDeliveryEnabled, googleEnabled } from "@/lib/auth-config";
 import { LoginForm } from "./LoginForm";
+import { InstallInvite } from "@/components/pwa/InstallInvite";
 
 export const metadata: Metadata = { title: "Iniciar sesión" };
 
@@ -19,14 +20,14 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   if (await getSession()) redirect(safeNext(next));
 
   return (
-    <div className="grid min-h-dvh md:grid-cols-[1.2fr_1fr]">
+    <div className="flex min-h-dvh flex-col"><InstallInvite /><div className="grid flex-1 md:grid-cols-[1.2fr_1fr]">
       <section className="brand-grid relative hidden overflow-hidden p-12 md:flex md:flex-col md:justify-between">
         <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_45%_at_50%_110%,rgba(46,245,155,.18),transparent_70%)]" />
         <div aria-hidden className="pointer-events-none absolute inset-0 bg-negro/70" />
         <div className="relative"><Logo size="lg" /></div>
         <div className="relative max-w-xl">
           <h1 className="font-display text-6xl font-extrabold leading-[1.02]" style={{ letterSpacing: "-0.04em" }}>
-            Menos prompts,<br /><span className="text-verde">más sistemas.</span>
+            Personas + IA,<br /><span className="text-verde">creando juntas</span>
           </h1>
           <p className="mt-6 text-lg text-niebla">Tu centro de mando para convertir trabajo real en flujos con IA, con tu propio asistente.</p>
           <ul className="mt-8 flex flex-col gap-3">
@@ -45,7 +46,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <div className="flex flex-col items-center gap-4 text-center md:hidden">
           <Logo size="md" stacked />
           <h1 className="font-display text-[28px] font-extrabold leading-tight">
-            Menos prompts, <span className="text-verde">más sistemas.</span>
+            Personas + IA, <span className="text-verde">creando juntas</span>
           </h1>
         </div>
         <LoginForm
@@ -55,7 +56,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           initialError={error ? "No pudimos completar el acceso. Intenta de nuevo." : undefined}
         />
       </section>
-    </div>
+    </div></div>
   );
 }
 

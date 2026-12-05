@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { InstallProvider } from "@/components/pwa/InstallProvider";
-import { InstallInvite } from "@/components/pwa/InstallInvite";
 import "./globals.css";
 
 const inter = localFont({
@@ -20,7 +19,7 @@ const interTight = localFont({
 
 export const metadata: Metadata = {
   title: { default: "AgenticOS by Softvibes", template: "%s · AgenticOS" },
-  description: "Menos prompts, más sistemas. Tu centro de mando para convertir trabajo real en flujos con IA.",
+  description: "Personas + IA, creando juntas. Tu centro de mando para convertir trabajo real en flujos con IA.",
   icons: { icon: "/brand/favicon.svg", apple: "/brand/apple-touch-icon.png" },
   applicationName: "AgenticOS",
   appleWebApp: { capable: true, title: "AgenticOS", statusBarStyle: "default" },
@@ -35,7 +34,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="es-MX" className={`${inter.variable} ${interTight.variable}`}>
-      <body className="min-h-dvh bg-negro text-blanco"><InstallProvider>{children}<InstallInvite /></InstallProvider></body>
+      <body className="min-h-dvh bg-negro text-blanco"><InstallProvider>{children}</InstallProvider></body>
     </html>
   );
 }

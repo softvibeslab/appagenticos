@@ -4,9 +4,10 @@ import { ArrowRight, Bot, ClipboardCheck, Lock, MessageSquareText, Route as Rout
 import { ButtonLink, Card, Chip, IconPlate } from "@/components/ui";
 import { PublicFooter, PublicHeader } from "@/components/site/PublicChrome";
 import { getSession } from "@/lib/session";
+import { InstallInvite } from "@/components/pwa/InstallInvite";
 
 export const metadata: Metadata = {
-  title: { absolute: "AgenticOS by Softvibes — Menos prompts, más sistemas" },
+  title: { absolute: "AgenticOS by Softvibes — Personas + IA, creando juntas" },
   description:
     "AgenticOS es tu centro de mando para convertir trabajo real en flujos con IA: bóveda privada con el contexto de tu proyecto, ruta por niveles y conexión con tu propio asistente.",
 };
@@ -44,6 +45,7 @@ export default async function HomePage() {
   return (
     <div className="flex min-h-dvh flex-col">
       <PublicHeader signedIn={signedIn} />
+      <InstallInvite />
 
       <main className="flex-1">
         <section className="brand-grid relative overflow-hidden border-b border-acero">
@@ -53,7 +55,7 @@ export default async function HomePage() {
             <Chip tone="aviso" dot>Piloto en México · En desarrollo</Chip>
             <p className="max-w-2xl text-sm text-aviso">Acceso con Google, entrevista retomable y contexto confirmado en tu bóveda. Las rutas personalizadas y la conexión con Muse siguen pendientes; las pantallas de demostración están identificadas.</p>
             <h1 className="max-w-3xl font-display text-[44px] font-extrabold leading-[1.02] sm:text-7xl" style={{ letterSpacing: "-0.04em" }}>
-              Menos prompts,<br /><span className="text-verde">más sistemas.</span>
+              Personas + IA,<br /><span className="text-verde">creando juntas</span>
             </h1>
             <p className="max-w-2xl text-lg text-niebla">
               AgenticOS by Softvibes es tu centro de mando para convertir trabajo real en flujos con IA, sin programar y con
