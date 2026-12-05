@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgenticOS — De preguntarle a la IA a ponerla a trabajar</title>
+<meta name="description" content="AgenticOS: tu bóveda de conocimiento, tu diagnóstico y tu ruta para delegarle trabajo real a la IA, como un juego.">
+<style>
+:root{
+  --bg:#0d0f14; --bg2:#131722; --card:#171c29; --card2:#1d2436;
+  --line:#2a3247; --txt:#eef1f8; --mut:#9aa6bd; --amb:#f5b83d; --amb2:#ffcf6b;
+  --grn:#3ecf8e; --blu:#5aa9ff; --pur:#b78cff; --red:#ff7a7a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.55}
+a{color:var(--amb2)}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+header.site{position:sticky;top:0;z-index:50;background:rgba(13,15,20,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header.site .wrap{display:flex;align-items:center;gap:14px;padding:12px 20px}
+.logo{font-weight:800;font-size:1.15rem;letter-spacing:.3px}
+.logo span{color:var(--amb)}
+nav.main{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+nav.main button{background:none;border:1px solid transparent;color:var(--mut);padding:7px 12px;border-radius:999px;cursor:pointer;font-size:.92rem}
+nav.main button.on{color:var(--txt);border-color:var(--line);background:var(--card)}
+.btn{display:inline-block;background:var(--amb);color:#191203;border:none;font-weight:700;padding:12px 22px;border-radius:12px;cursor:pointer;font-size:1rem;text-decoration:none}
+.btn:hover{background:var(--amb2)}
+.btn.ghost{background:none;color:var(--amb2);border:1px solid var(--amb)}
+.btn.small{padding:8px 14px;font-size:.9rem;border-radius:10px}
+.hero{padding:64px 0 40px;text-align:center;background:radial-gradient(700px 320px at 50% -60px,rgba(245,184,61,.16),transparent)}
+.hero h1{font-size:2.5rem;line-height:1.15;max-width:760px;margin:0 auto 14px}
+.hero h1 em{color:var(--amb);font-style:normal}
+.hero p.sub{color:var(--mut);font-size:1.12rem;max-width:640px;margin:0 auto 26px}
+.pill{display:inline-block;border:1px solid var(--amb);color:var(--amb2);border-radius:999px;padding:4px 14px;font-size:.85rem;margin-bottom:18px}
+section.blk{padding:44px 0}
+h2.sec{font-size:1.55rem;margin-bottom:8px}
+p.lead{color:var(--mut);max-width:720px;margin-bottom:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h3{font-size:1.05rem;margin-bottom:6px}
+.card p{color:var(--mut);font-size:.94rem}
+.card .ic{font-size:1.5rem;margin-bottom:8px}
+.lvl{border-left:4px solid var(--line)}
+.lvl small{color:var(--mut)}
+footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--mut);font-size:.9rem;text-align:center}
+.view{display:none}
+.view.on{display:block}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:16px}
+.panel h3{margin-bottom:8px}
+.panel p{color:var(--mut);font-size:.95rem;margin-bottom:12px}
+label.f{display:block;font-size:.9rem;color:var(--mut);margin:12px 0 5px}
+input[type=text],input[type=email],textarea,select{width:100%;background:var(--bg2);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:10px 12px;font-size:.98rem;font-family:inherit}
+textarea{min-height:74px;resize:vertical}
+.q{margin:14px 0}
+.q p{color:var(--txt);margin-bottom:8px}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opts label{display:flex;gap:9px;align-items:flex-start;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;font-size:.95rem;color:var(--txt)}
+.opts input{margin-top:3px}
+.tag{display:inline-block;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:.8rem;color:var(--mut);margin:2px 3px 2px 0}
+.bignum{font-size:2rem;font-weight:800;color:var(--amb)}
+.note{border:1px dashed var(--amb);border-radius:12px;padding:12px 14px;color:var(--amb2);font-size:.9rem;background:rgba(245,184,61,.06)}
+pre.prompt{white-space:pre-wrap;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:.88rem;color:var(--txt);font-family:ui-monospace,Menlo,monospace}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:6px 14px;font-size:.95rem}
+.kv dt{color:var(--mut)} .kv dd{color:var(--txt)}
+.bar{height:10px;background:var(--bg2);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:var(--amb)}
+@media(max-width:640px){.hero h1{font-size:1.9rem}.kv{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap">
+    <div class="logo">🐝 Agentic<span>OS</span></div>
+    <nav class="main">
+      <button id="nav-home" class="on" onclick="go('home')">Inicio</button>
+      <button id="nav-app" onclick="go('app')">Entrar a la app</button>
+    </nav>
+  </div>
+</header>
+
+<!-- ============ LANDING ============ -->
+<div id="view-home" class="view on">
+  <div class="hero">
+    <div class="wrap">
+      <div class="pill">Taller piloto · Fecha por definir · En vivo</div>
+      <h1>De preguntarle a la IA a <em>ponerla a trabajar</em></h1>
+      <p class="sub">AgenticOS guarda tu contexto en tu propia bóveda, te diagnostica tu nivel y te arma una ruta — como un juego — para que le delegues trabajo real a la inteligencia artificial, sin programar.</p>
+      <button class="btn" onclick="go('app')">Entrar a la app →</button>
+      <a class="btn ghost" href="#como">Cómo funciona</a>
+    </div>
+  </div>
+
+  <section class="blk" id="como">
+    <div class="wrap">
+      <h2 class="sec">Cómo funciona</h2>
+      <p class="lead">Tres pasos. Tu contexto vive en un solo lugar y tu asistente trabaja desde ahí: ya no le explicas tu vida a la IA cada mañana.</p>
+      <div class="grid">
+        <div class="card"><div class="ic">🗄️</div><h3>1. Tu bóveda</h3><p>Subes tu base de conocimientos: tu proyecto, tu oferta, tus procesos. Hermes arma tu grafo de contexto, aislado con tu identificador.</p></div>
+        <div class="card"><div class="ic">🧭</div><h3>2. Tu diagnóstico</h3><p>Conectas tus redes, haces la entrevista «Cuéntame tu proyecto» y Hermes detecta tu nivel y tus necesidades reales.</p></div>
+        <div class="card"><div class="ic">🗺️</div><h3>3. Tu ruta</h3><p>Recibes tu roadmap por mundos y niveles, tus primeros casos de uso listos para aplicar y tu podcast personal con la ruta óptima de cada día.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="blk">
+    <div class="wrap">
+      <h2 class="sec">Los niveles</h2>
+      <p class="lead">Subes resolviendo problemas reales de tu proyecto, no picando botones.</p>
+      <div class="grid">
+        <div class="card lvl"><h3>🌱 Explorador</h3><small>Le preguntas a la IA, pero haces todo a mano. Tu ruta: ordenar tu contexto y tu primera delegación.</small></div>
+        <div class="card lvl"><h3>🛠️ Operador</h3><small>Ya usas la IA a diario con prompts tuyos. Tu ruta: plantillas, constancia y tu bóveda al día.</small></div>
+        <div class="card lvl"><h3>🎯 Delegador</h3><small>La IA ejecuta tareas completas por ti. Tu ruta: flujos, seguimiento y delegar con confianza.</small></div>
+        <div class="card lvl"><h3>👑 Orquestador</h3><small>Coordinas agentes y sistemas. Tu ruta: orquestar equipos de agentes sobre tu contexto.</small></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="blk">
+    <div class="wrap">
+      <h2 class="sec">La cereza: tus 4 casos de uso</h2>
+      <p class="lead">Con tu contexto cargado y tu nivel detectado, Hermes te muestra 4 casos de uso o plantillas según tus necesidades, listos para aplicar en tu día a día. El favorito de todos:</p>
+      <div class="card"><div class="ic">📬</div><h3>Tu resumen diario de correos y redes</h3><p>Cada mañana, lo importante de tu correo y tus redes, resumido y priorizado. Sin abrir diez aplicaciones.</p></div>
+    </div>
+  </section>
+
+  <section class="blk">
+    <div class="wrap">
+      <h2 class="sec">Y tu podcast personal</h2>
+      <p class="lead">Tu resumen de mañana, tarde y noche en audio: motivador, con tu ruta óptima. Te pregunta tus metas y prioridades, y ajusta tus tareas y delegaciones con la matriz de Eisenhower, time boxing, Pomodoro y Pareto.</p>
+      <button class="btn" onclick="go('app')">Crear mi cuenta del piloto →</button>
+    </div>
+  </section>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="view-app" class="view">
+  <div class="wrap" style="padding-top:26px;padding-bottom:50px">
+    <h2 class="sec">Tu espacio AgenticOS</h2>
+    <p class="lead">Versión piloto del taller: completa los pasos en orden. Tu avance se guarda en este dispositivo.</p>
+    <nav class="main" style="margin:0 0 18px">
+      <button data-t="reg" class="on" onclick="tab('reg')">1 · Registro</button>
+      <button data-t="diag" onclick="tab('diag')">2 · Diagnóstico</button>
+      <button data-t="ent" onclick="tab('ent')">3 · Cuéntame tu proyecto</button>
+      <button data-t="ruta" onclick="tab('ruta')">4 · Mi ruta</button>
+      <button data-t="casos" onclick="tab('casos')">5 · Mis 4 casos de uso</button>
+      <button data-t="pod" onclick="tab('pod')">6 · Mi podcast</button>
+    </nav>
+
+    <!-- Registro -->
+    <div id="tab-reg" class="tabpane">
+      <div class="panel">
+        <h3>Crea tu cuenta del piloto</h3>
+        <p>Tu identificador es tu llave: con él, tu Muse se conectará al MCP de AgenticOS para pedir tu contexto y tu ruta.</p>
+        <label class="f">Tu nombre</label>
+        <input type="text" id="r-name" placeholder="Ej.: María López">
+        <label class="f">Tu correo</label>
+        <input type="email" id="r-mail" placeholder="tucorreo@ejemplo.com">
+        <label class="opts" style="margin-top:14px"><label><input type="checkbox" id="r-consent"> Acepto que mi bóveda guarde mi contexto para mi diagnóstico y mi ruta, y que solo yo accedo a ella con mi identificador.</label></label>
+        <div style="margin-top:14px"><button class="btn" onclick="register()">Crear mi identificador</button></div>
+        <div id="reg-out" style="margin-top:16px"></div>
+      </div>
+      <div class="note">Piloto: en esta versión tus datos se guardan solo en este dispositivo. La sincronización de tu bóveda con Hermes se activa en la siguiente fase.</div>
+    </div>
+
+    <!-- Diagnóstico -->
+    <div id="tab-diag" class="tabpane" style="display:none">
+      <div class="panel">
+        <h3>Tu diagnóstico de nivel</h3>
+        <p>Cuatro preguntas honestas. Con tus respuestas ubicamos tu nivel y armamos tu ruta.</p>
+        <div class="q"><p><b>1.</b> ¿Cómo usas la IA hoy?</p><div class="opts">
+          <label><input type="radio" name="q1" value="0"> Casi no la uso / apenas estoy empezando</label>
+          <label><input type="radio" name="q1" value="1"> La uso seguido, pero copio y pego todo a mano</label>
+          <label><input type="radio" name="q1" value="2"> Ya me resuelve tareas completas (textos, análisis, planes)</label>
+        </div></div>
+        <div class="q"><p><b>2.</b> ¿Tu contexto está ordenado en algún lugar?</p><div class="opts">
+          <label><input type="radio" name="q2" value="0"> No, todo está en mi cabeza y en chats sueltos</label>
+          <label><input type="radio" name="q2" value="1"> Tengo notas y documentos, pero dispersos</label>
+          <label><input type="radio" name="q2" value="2"> Tengo mi información organizada y reutilizable</label>
+        </div></div>
+        <div class="q"><p><b>3.</b> ¿La IA trabaja con TUS datos o desde cero?</p><div class="opts">
+          <label><input type="radio" name="q3" value="0"> Desde cero cada vez; le explico todo de nuevo</label>
+          <label><input type="radio" name="q3" value="1"> A veces le pego mi información</label>
+          <label><input type="radio" name="q3" value="2"> Trabaja con mi contexto guardado (bóveda / proyectos)</label>
+        </div></div>
+        <div class="q"><p><b>4.</b> ¿Qué tanto delegas hoy?</p><div class="opts">
+          <label><input type="radio" name="q4" value="0"> Nada, reviso y hago todo yo</label>
+          <label><input type="radio" name="q4" value="1"> Delego piezas y las junto yo</label>
+          <label><input type="radio" name="q4" value="2"> Delego flujos completos y solo superviso</label>
+        </div></div>
+        <button class="btn" onclick="diagnose()">Ver mi nivel</button>
+        <div id="diag-out" style="margin-top:16px"></div>
+      </div>
+    </div>
+
+    <!-- Entrevista / bóveda -->
+    <div id="tab-ent" class="tabpane" style="display:none">
+      <div class="panel">
+        <h3>Cuéntame tu proyecto</h3>
+        <p>Soy tu agente guía. Cuéntame con tus palabras: de aquí salen tus superpoderes, tus debilidades, tu meta y tus primeros casos de uso. Esto es el inicio de tu bóveda.</p>
+        <label class="f">¿Cuál es tu proyecto o negocio?</label>
+        <textarea id="e-proy" placeholder="Ej.: Vendo tours en Tulum y quiero dejar de contestar todo por WhatsApp a mano..."></textarea>
+        <label class="f">Tu meta principal de los próximos 3 meses</label>
+        <input type="text" id="e-meta" placeholder="Ej.: Duplicar mis ventas sin contratar a nadie">
+        <label class="f">Tus superpoderes (en qué eres buenísimo/a)</label>
+        <input type="text" id="e-super" placeholder="Ej.: Cierro ventas en persona, conozco mi zona mejor que nadie">
+        <label class="f">Tus debilidades o cuellos de botella</label>
+        <input type="text" id="e-deb" placeholder="Ej.: Me ahogo en mensajes y seguimiento">
+        <label class="f">Las 3 tareas que más tiempo te quitan (una por línea)</label>
+        <textarea id="e-tareas" placeholder="Contestar correos y mensajes&#10;Hacer contenido para redes&#10;Dar seguimiento a clientes"></textarea>
+        <div style="margin-top:14px"><button class="btn" onclick="saveInterview()">Guardar en mi bóveda</button></div>
+        <div id="ent-out" style="margin-top:14px"></div>
+      </div>
+    </div>
+
+    <!-- Mi ruta -->
+    <div id="tab-ruta" class="tabpane" style="display:none">
+      <div class="panel">
+        <h3>Mi ruta</h3>
+        <p id="ruta-head">Haz primero tu diagnóstico para ver tu ruta personal.</p>
+        <div id="ruta-body"></div>
+      </div>
+      <div class="panel">
+        <h3>Los mundos</h3>
+        <p>Cada mundo es un área de tu proyecto. Avanzas en todos, a tu ritmo, con misiones reales.</p>
+        <div class="grid" id="mundos"></div>
+      </div>
+    </div>
+
+    <!-- Mis 4 casos -->
+    <div id="tab-casos" class="tabpane" style="display:none">
+      <div class="panel">
+        <h3>Mis 4 casos de uso</h3>
+        <p>Con tu diagnóstico y tus tareas que quitan tiempo, estos son los 4 casos elegidos para ti. Cada uno trae el prompt listo para pegar en tu Muse.</p>
+        <button class="btn" onclick="pickCases()">Generar mis 4 casos</button>
+        <div id="casos-out" style="margin-top:16px"></div>
+      </div>
+    </div>
+
+    <!-- Mi podcast -->
+    <div id="tab-pod" class="tabpane" style="display:none">
+      <div class="panel">
+        <h3>Mi podcast de hoy</h3>
+        <p>Tu resumen motivador con la ruta óptima del día. Primero dime tus prioridades y generamos tu guion.</p>
+        <label class="f">Tu prioridad #1 de hoy</label>
+        <input type="text" id="p-prio" placeholder="Ej.: Cerrar la propuesta del cliente nuevo">
+        <label class="f">¿Qué podrías delegar hoy? (a la IA o a tu equipo)</label>
+        <input type="text" id="p-del" placeholder="Ej.: El primer borrador de la cotización">
+        <div style="margin-top:14px"><button class="btn" onclick="makePodcast()">Generar mi guion de hoy</button></div>
+        <div id="pod-out" style="margin-top:16px"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">🐝 AgenticOS · De preguntarle a la IA a ponerla a trabajar · Versión piloto</div>
+</footer>
+
+<script>
+let S = {};
+try { S = JSON.parse(localStorage.getItem('agenticos_v1') || '{}'); } catch(e){ S = {}; }
+function save(){ localStorage.setItem('agenticos_v1', JSON.stringify(S)); }
+function go(v){
+  document.getElementById('view-home').classList.toggle('on', v==='home');
+  document.getElementById('view-app').classList.toggle('on', v==='app');
+  document.getElementById('nav-home').classList.toggle('on', v==='home');
+  document.getElementById('nav-app').classList.toggle('on', v==='app');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+function tab(t){
+  document.querySelectorAll('#view-app [data-t]').forEach(b=>b.classList.toggle('on', b.dataset.t===t));
+  document.querySelectorAll('.tabpane').forEach(p=>p.style.display='none');
+  document.getElementById('tab-'+t).style.display='block';
+  if(t==='ruta') renderRuta();
+}
+function slugify(s){ return (s||'usuario').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').split('-')[0] || 'usuario'; }
+
+function register(){
+  const name = document.getElementById('r-name').value.trim();
+  const mail = document.getElementById('r-mail').value.trim();
+  const ok = document.getElementById('r-consent').checked;
+  const out = document.getElementById('reg-out');
+  if(!name || !mail || !ok){ out.innerHTML = '<div class="note">Completa tu nombre, tu correo y acepta el consentimiento para crear tu identificador.</div>'; return; }
+  if(!S.user_id){ S.user_id = 'ag-' + slugify(name) + '-' + Math.floor(1000 + Math.random()*9000); }
+  S.name = name; S.mail = mail; save();
+  out.innerHTML = '<div class="panel" style="background:var(--bg2)"><p style="color:var(--mut)">Tu identificador AgenticOS:</p><div class="bignum">' + S.user_id + '</div><p>Guárdalo: es la llave de tu bóveda. Sigue con el paso 2: tu diagnóstico.</p><button class="btn small" onclick="tab(\'diag\')">Ir al diagnóstico →</button></div>';
+}
+
+const LEVELS = [
+  {n:'Explorador', e:'🌱', d:'Le preguntas a la IA, pero haces todo a mano.', next:'Ordena tu contexto en tu bóveda y logra tu primera delegación completa.'},
+  {n:'Operador', e:'🛠️', d:'Ya usas la IA a diario, con prompts tuyos.', next:'Convierte tus prompts en plantillas y mantén tu bóveda al día.'},
+  {n:'Delegador', e:'🎯', d:'La IA ya ejecuta tareas completas por ti.', next:'Arma flujos con seguimiento y delega con confianza.'},
+  {n:'Orquestador', e:'👑', d:'Coordinas agentes y sistemas sobre tu contexto.', next:'Orquesta equipos de agentes y crea skills desde tu experiencia.'}
+];
+function diagnose(){
+  let total = 0, answered = 0;
+  ['q1','q2','q3','q4'].forEach(q=>{ const el = document.querySelector('input[name="'+q+'"]:checked'); if(el){ total += parseInt(el.value,10); answered++; } });
+  const out = document.getElementById('diag-out');
+  if(answered < 4){ out.innerHTML = '<div class="note">Responde las 4 preguntas para darte tu nivel.</div>'; return; }
+  const idx = total <= 2 ? 0 : total <= 4 ? 1 : total <= 6 ? 2 : 3;
+  S.score = total; S.level = idx; save();
+  const L = LEVELS[idx];
+  out.innerHTML = '<div class="panel" style="background:var(--bg2)"><p style="color:var(--mut)">Tu nivel (' + total + ' de 8 puntos):</p><div class="bignum">' + L.e + ' ' + L.n + '</div><p>' + L.d + '</p><p><b>Tu siguiente paso:</b> ' + L.next + '</p><button class="btn small" onclick="tab(\'ent\')">Seguir: cuéntame tu proyecto →</button></div>';
+}
+
+function saveInterview(){
+  S.proy = document.getElementById('e-proy').value.trim();
+  S.meta = document.getElementById('e-meta').value.trim();
+  S.super = document.getElementById('e-super').value.trim();
+  S.deb = document.getElementById('e-deb').value.trim();
+  S.tareas = document.getElementById('e-tareas').value.trim();
+  save();
+  document.getElementById('ent-out').innerHTML = '<div class="note">✅ Guardado en tu bóveda (en este dispositivo). Con esto generamos tu ruta y tus 4 casos de uso.</div>';
+}
+
+const WORLDS = [
+  {n:'Mundo Contexto', d:'Tu bóveda y tu grafo: que la IA te conozca.'},
+  {n:'Mundo Comunicación', d:'Correos, mensajes y respuestas que ya no escribes a mano.'},
+  {n:'Mundo Contenido', d:'Tus redes con sistema, no con ocurrencias.'},
+  {n:'Mundo Ventas', d:'Seguimiento, cotizaciones y cierres con apoyo de agentes.'},
+  {n:'Mundo Operación', d:'Agenda, prioridades y orden del día a día.'},
+  {n:'Mundo Orquestación', d:'Equipos de agentes trabajando sobre tu contexto.'}
+];
+function renderRuta(){
+  const head = document.getElementById('ruta-head');
+  const body = document.getElementById('ruta-body');
+  if(S.level === undefined){ head.textContent = 'Haz primero tu diagnóstico para ver tu ruta personal.'; body.innerHTML=''; }
+  else {
+    const L = LEVELS[S.level];
+    head.innerHTML = 'Estás en <b>' + L.e + ' ' + L.n + '</b>. Tu siguiente paso: ' + L.next;
+    body.innerHTML = LEVELS.map((l,i)=>'<div class="card lvl" style="margin-bottom:10px;'+(i===S.level?'border-color:var(--amb);background:var(--card2)':'opacity:.75')+'"><h3>'+l.e+' '+l.n+(i===S.level?' · Estás aquí':'')+'</h3><small>'+l.d+'</small><div class="bar" style="margin-top:8px"><i style="width:'+(i<S.level?100:i===S.level?35:0)+'%"></i></div></div>').join('');
+  }
+  document.getElementById('mundos').innerHTML = WORLDS.map(w=>'<div class="card"><h3>'+w.n+'</h3><p>'+w.d+'</p></div>').join('');
+}
+
+const CASES = [
+  {id:'resumen', t:'Resumen diario de correos y redes', kw:['correo','mail','mensaje','redes','whatsapp','inbox','bandeja'], quick:true, p:'Actúa como mi asistente. Con mi contexto (mi proyecto: {{proy}}), hazme el resumen de hoy de mis correos y mensajes: qué es urgente, qué es importante, qué puede esperar, y el primer borrador de respuesta para los urgentes.'},
+  {id:'respuestas', t:'Respuestas a mensajes frecuentes', kw:['contestar','responder','preguntas','clientes','whatsapp','dudas'], p:'Con mi contexto ({{proy}}), redacta respuestas listas para enviar a las preguntas que más me hacen mis clientes. Tono amable y breve, con mi estilo.'},
+  {id:'seguimiento', t:'Seguimiento a clientes sin olvidar a nadie', kw:['seguimiento','clientes','cotizacion','propuesta','pendientes'], p:'Con mi contexto ({{proy}}), arma mi lista de seguimiento de hoy: quién espera respuesta, qué le debo a cada uno y el mensaje exacto para retomar la conversación.'},
+  {id:'contenido', t:'Contenido semanal para redes', kw:['contenido','redes','publicar','instagram','facebook','reels','posts'], p:'Con mi contexto ({{proy}}) y mi meta ({{meta}}), proponme el contenido de la semana para mis redes: 5 ideas con gancho, texto listo y qué foto o video usar.'},
+  {id:'minutas', t:'Minuta y acuerdos de cada reunión', kw:['reunion','junta','minuta','acuerdos','llamada'], p:'Te paso las notas de mi reunión. Devuélveme la minuta: decisiones, acuerdos, responsables y fechas, en formato listo para compartir.'},
+  {id:'cotizaciones', t:'Primer borrador de cotizaciones', kw:['cotizar','cotizacion','precios','propuesta','presupuesto'], p:'Con mi contexto ({{proy}}), prepara el primer borrador de cotización con la información que te doy: estructura clara, beneficios y siguiente paso para el cliente.'},
+  {id:'agenda', t:'Agenda y prioridades del día', kw:['agenda','tiempo','prioridades','organizar','dia','pendientes'], p:'Con mis tareas de hoy, ordéname el día con la matriz de Eisenhower: qué hago yo, qué delego y qué puede esperar. Bloques de tiempo incluidos.'},
+  {id:'resenas', t:'Respuestas a reseñas y comentarios', kw:['resena','comentarios','google','opiniones'], p:'Redacta respuestas amables y profesionales para estas reseñas y comentarios, cuidando mi reputación y mi tono.'},
+  {id:'reporte', t:'Reporte semanal de avance', kw:['reporte','avance','semana','resultados','metricas'], p:'Con lo que logré esta semana, arma mi reporte de avance: logros, pendientes, bloqueos y el foco de la próxima semana.'},
+  {id:'guion', t:'Guion para llamadas de venta', kw:['llamada','ventas','vender','cierre','objeciones'], p:'Con mi contexto ({{proy}}) y mi superpoder ({{super}}), prepárame el guion de mi llamada de venta: apertura, preguntas, manejo de objeciones y cierre.'},
+  {id:'orden', t:'Orden de notas y archivos', kw:['notas','archivos','orden','documentos','caos'], p:'Te paso mis notas sueltas. Ordénalas por tema, dime qué es accionable, qué es referencia y qué puedo borrar.'},
+  {id:'cobranza', t:'Recordatorios de pago amables', kw:['cobrar','pago','factura','deuda','recordatorio'], p:'Redacta recordatorios de pago amables y firmes para mis clientes, en tres niveles de insistencia, sin sonar agresivo.'}
+];
+function fillP(p){ return p.replaceAll('{{proy}}', S.proy || 'mi proyecto').replaceAll('{{meta}}', S.meta || 'mi meta').replaceAll('{{super}}', S.super || 'mi experiencia'); }
+function pickCases(){
+  const out = document.getElementById('casos-out');
+  const tasksTxt = (S.tareas || '').toLowerCase();
+  const scored = CASES.map(c => ({c, s: c.kw.reduce((a,k)=> a + (tasksTxt.includes(k) ? 1 : 0), 0)})).sort((a,b)=> b.s - a.s);
+  const picked = [];
+  scored.forEach(x => { if(x.s > 0 && picked.length < 2) picked.push(x.c); });
+  const quick = CASES.find(c=>c.quick);
+  if(!picked.includes(quick)) picked.push(quick);
+  const growthIds = ['agenda','seguimiento','contenido','guion','reporte'];
+  const growth = CASES.find(c=>growthIds.includes(c.id) && !picked.includes(c));
+  if(growth) picked.push(growth);
+  for(const x of scored){ if(picked.length >= 4) break; if(!picked.includes(x.c)) picked.push(x.c); }
+  S.cases = picked.map(c=>c.id); save();
+  out.innerHTML = picked.slice(0,4).map((c,i)=>'<div class="card" style="margin-bottom:12px"><h3>'+(i+1)+'. '+c.t+'</h3><p style="color:var(--mut);font-size:.9rem">Prompt listo para pegar en tu Muse:</p><pre class="prompt">'+fillP(c.p)+'</pre></div>').join('') + '<div class="note">Estos 4 salen de tus tareas que quitan tiempo y de tu nivel. En el taller los activamos contigo, en vivo.</div>';
+}
+
+function makePodcast(){
+  const prio = document.getElementById('p-prio').value.trim();
+  const del = document.getElementById('p-del').value.trim();
+  const out = document.getElementById('pod-out');
+  const name = (S.name || 'campeón').split(' ')[0];
+  const lvl = S.level !== undefined ? LEVELS[S.level].n : 'tu nivel';
+  const tasks = (S.tareas || '').split('\n').map(x=>x.trim()).filter(Boolean);
+  const espera = tasks.length ? tasks[tasks.length-1] : 'lo que no sea urgente ni importante';
+  const script =
+'🎙️ MAÑANA — Buenos días, ' + name + '. Estás en nivel ' + lvl + ' y tu meta es: ' + (S.meta || 'la que definiste en tu entrevista') + '. Hoy tu prioridad número uno es: ' + (prio || 'la que marques al despertar') + '. Empieza por ahí, en un bloque de 25 minutos estilo Pomodoro, antes de abrir mensajes.\n\n' +
+'🎙️ TARDE — Revisa avances: lo que delegaste (' + (del || 'tu primer borrador pendiente') + ') debe estar en marcha. Aplica Pareto: el 20% de tus tareas produce el 80% de tu resultado; lo demás se mueve de caja.\n\n' +
+'🎙️ NOCHE — Cierre en tres listas. HACES TÚ: ' + (prio || 'tu prioridad') + '. DELEGAS: ' + (del || 'lo repetitivo del día') + '. PUEDE ESPERAR: ' + espera + '. Mañana tu resumen de correos y redes te espera listo. Descansa: un Orquestador también sabe parar.';
+  out.innerHTML = '<div class="panel" style="background:var(--bg2)"><h3>Tu guion de hoy</h3><pre class="prompt">' + script + '</pre><p style="color:var(--mut);font-size:.9rem">En la versión completa, este guion se convierte en tu podcast de audio automáticamente, tres veces al día.</p></div>';
+}
+
+// Restaurar estado al entrar
+window.addEventListener('DOMContentLoaded', () => {
+  if(S.user_id){
+    document.getElementById('reg-out').innerHTML = '<div class="panel" style="background:var(--bg2)"><p style="color:var(--mut)">Tu identificador AgenticOS:</p><div class="bignum">' + S.user_id + '</div><p>Hola de nuevo, ' + (S.name || '') + '. Tu avance está guardado en este dispositivo.</p></div>';
+    document.getElementById('r-name').value = S.name || '';
+    document.getElementById('r-mail').value = S.mail || '';
+    document.getElementById('r-consent').checked = true;
+  }
+  if(S.proy){ document.getElementById('e-proy').value = S.proy; document.getElementById('e-meta').value = S.meta||''; document.getElementById('e-super').value = S.super||''; document.getElementById('e-deb').value = S.deb||''; document.getElementById('e-tareas').value = S.tareas||''; }
+});
+</script>
+</body>
+</html>
