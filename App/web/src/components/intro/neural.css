@@ -4,12 +4,12 @@
 .nn-launch[data-playing] { display:grid; animation:nn-exit 3000ms linear both; }
 .nn-circuit { width:min(94%,560px,125vh); max-height:100%; height:auto; overflow:visible; }
 .nn-grain { fill:none; stroke-linecap:round; }
-.nn-grain-0 { stroke:var(--color-acero-fuerte); stroke-width:1.15; }
-.nn-grain-1 { stroke:var(--color-menta); stroke-width:1.7; opacity:.72; }
-.nn-grain-2 { stroke:var(--color-cristal); stroke-width:2.45; }
+.nn-grain-0 { stroke:var(--color-esmeralda); stroke-width:1.6; }
+.nn-grain-1 { stroke:var(--color-menta); stroke-width:2; opacity:.68; }
+.nn-grain-2 { stroke:var(--color-menta); stroke-width:2.9; opacity:.91; }
 .nn-caption { fill:var(--color-cristal); font:600 9px var(--font-mono); letter-spacing:.17em; }
 .nn-host[data-playing] .nn-wave { animation:nn-light 300ms ease-out var(--delay) both; }
-.nn-pulse { fill:none; stroke:var(--color-cristal); stroke-width:1.9; stroke-linecap:round; stroke-dasharray:.27 1.73; opacity:0; }
+.nn-pulse { fill:none; stroke:var(--color-menta); stroke-width:1.55; stroke-linecap:round; stroke-dasharray:.27 1.73; opacity:0; }
 .nn-host[data-playing] .nn-pulse { animation:nn-transmit var(--flight) linear var(--delay) both; }
 .nn-receiver { fill:var(--color-verde); opacity:.83; }
 .nn-relay { opacity:0; }

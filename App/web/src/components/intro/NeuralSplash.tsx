@@ -9,8 +9,8 @@ const stem = 'M220 160 Q236 162 239 177 Q242 195 255 212 L266 208 Q254 184 263 1
 const cerebellum = 'M256 164 Q280 151 313 157 Q337 159 317 179 Q290 200 266 184 Q251 178 256 164Z';
 const waves = Array.from({length:15},()=>['','','']);
 function noise(n:number) { const h=Math.imul(n ^ (n>>>16),0x45d9f3b);return ((Math.imul(h ^ (h>>>16),0x45d9f3b)>>>0)/4294967296); }
-for(let row=0;row<51;row++) for(let col=0;col<82;col++) {
-  const n=1+row*82+col, x=Math.round(59+col*3.6+noise(n)*3), y=Math.round(30+row*3.6+noise(n+5000)*3);
+for(let row=0;row<33;row++) for(let col=0;col<53;col++) {
+  const n=1+row*53+col, x=Math.round(59+col*5.6+noise(n)*4.5), y=Math.round(30+row*5.6+noise(n+5000)*4.5);
   // Vary point density along curved folds, not along a visible lattice.
   const ridge=y>155 && x>258 ? Math.cos(y*.78+x*.12) : Math.sin(x*.095+2.1*Math.sin(y*.066+x*.021)+y*.035);
   if(ridge<-.58 && noise(n+9000)>.14) continue;
@@ -38,7 +38,7 @@ function Circuit() {
       const arrival=starts[t]+i*steps[t], prev=track[i-1];
       return <g key={i}>
         {prev && <path className="nn-pulse" pathLength="1" d={`M${prev}L${x},${y}`} style={{...timing(arrival-steps[t]),'--flight':`${steps[t]}ms`} as CSSProperties}/>}
-        <circle className={t===4 && i>3?'nn-receiver nn-relay':'nn-receiver'} cx={x} cy={y} r={t===4?1.9:2.15} style={timing(arrival)}/>
+        <circle className={t===4 && i>3?'nn-receiver nn-relay':'nn-receiver'} cx={x} cy={y} r={t===4?1.9:i%4===0?3.1:2} style={timing(arrival)}/>
       </g>;
     })}</g>)}
     <image href="/brand/neural-wordmark.svg" x="90" y="75" width="224" height="63"/>
