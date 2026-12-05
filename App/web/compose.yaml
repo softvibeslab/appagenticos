@@ -2,7 +2,7 @@ name: agenticos-main
 services:
   web:
     build: .
-    image: agenticos-main:intro-pulse-20261205
+    image: agenticos-main:intro-neural-20261205
     restart: unless-stopped
     env_file: /opt/agenticos-main/shared/app.env
     ports:

@@ -5,6 +5,7 @@ import { AudioLines, Diamond, Radar, RotateCcw, Check } from 'lucide-react';
 import { Scene, type SceneId } from './Scene';
 
 const studies = [
+  { id: 'neuronal', title: 'Génesis neuronal', time: '3.0', icon: Radar, idea: 'De una semilla a una esfera de 84 nodos.', tech: 'Canvas 2D proyecta tres clústeres en profundidad. Las conexiones se calculan una sola vez y los impulsos recorren sus aristas.', phases: [['0–0.6 s', 'Firma de marca'], ['0.6–0.9 s', 'Pulso semilla'], ['0.9–2.2 s', 'Tejido neuronal'], ['2.2–2.6 s', 'Consolidación'], ['2.6–3.0 s', 'Fundido a la app']] },
   { id: 'redoble', title: 'Redoble de Nodo', time: '2.2', icon: AudioLines, idea: 'Tres ondas nacen de un nodo común.', tech: 'Tres elipses SVG cambian de escala con un desfase de 160 ms.', phases: [['0.0 s', 'Nace el pulso'], ['0.3 s', 'Se abre la órbita'], ['1.4–2.2 s', 'Aparece el lema']] },
   { id: 'escaner', title: 'Escáner de señal', time: '1.8', icon: Radar, idea: 'Un barrido encuentra la señal de marca.', tech: 'Un trazo SVG recorre el marco con una traslación CSS horizontal.', phases: [['0.0 s', 'Arranca el barrido'], ['0.3 s', 'Emerge la marca'], ['1.1–1.8 s', 'Se lee la señal']] },
   { id: 'cristal', title: 'Cristal convergente', time: '2.5', icon: Diamond, idea: 'Dos facetas convergen alrededor de la marca.', tech: 'Dos polígonos SVG se acercan desde lados opuestos con transformaciones CSS.', phases: [['0.0 s', 'Entran las facetas'], ['0.3 s', 'Se forma el centro'], ['1.6–2.5 s', 'Se revela el lema']] },
@@ -17,13 +18,13 @@ export default function IntroBoard() {
   return <>
     <div className="ib-workbench">
       <section className="ib-monitor" aria-label="Vista previa">
-        <div className="ib-strip"><span><i/> MONITOR DE ESCENA</span><span>0{index + 1} / 03</span></div>
+        <div className="ib-strip"><span><i/> MONITOR DE ESCENA</span><span>0{index + 1} / 0{studies.length}</span></div>
         <div className="ib-screen"><Scene id={scene.id} key={`${index}-${take}`} /></div>
         <div className="ib-controls"><div><small>ESCENA ACTIVA</small><h2>{scene.title}</h2></div><button type="button" onClick={() => replay(n => n + 1)}><RotateCcw size={15} aria-hidden="true"/>Repetir</button></div>
       </section>
       <section className="ib-library" aria-label="Seleccionar propuesta"><h2 className="ib-label">Seleccionar propuesta</h2>
         {studies.map((s, i) => <button type="button" key={s.id} aria-pressed={index === i} onClick={() => { select(i); replay(n => n + 1); }}><span className="ib-glyph"><s.icon size={22} aria-hidden="true"/></span><span><small>ESTUDIO 0{i + 1} · {s.time} S</small><strong>{s.title}</strong></span>{index === i && <Check size={17} aria-hidden="true"/>}</button>)}
-        <p>La selección solo cambia este monitor. La app instalada abre con Redoble de Nodo.</p>
+        <p>La selección solo cambia este monitor. La app instalada abre con Génesis neuronal. Toca la escena o presiona Escape para omitirla.</p>
       </section>
     </div>
     <section className="ib-sheet" aria-label="Ficha de la propuesta"><div><small>GUION DE MOVIMIENTO</small><h2>{scene.idea}</h2><p>{scene.tech}</p></div><ol>{scene.phases.map(([time, text]) => <li key={time}><small>{time}</small><span>{text}</span></li>)}</ol></section>

@@ -1,9 +1,11 @@
 import Image from 'next/image';
 import './scene.css';
+import { NeuralSplash } from './NeuralSplash';
 
-export type SceneId = 'redoble' | 'escaner' | 'cristal';
+export type SceneId = 'neuronal' | 'redoble' | 'escaner' | 'cristal';
 
 export function Scene({ id }: { id: SceneId }) {
+  if (id === 'neuronal') return <NeuralSplash />;
   return <div aria-hidden="true" className={`sv-scene sv-${id}`}>
     <div className="sv-scope">
       <svg viewBox="0 0 440 216" fill="none" className="sv-trace" aria-hidden="true">
@@ -18,5 +20,5 @@ export function Scene({ id }: { id: SceneId }) {
 }
 
 export function LaunchIntro() {
-  return <div className="sv-launch" aria-hidden="true"><Scene id="redoble" /></div>;
+  return <NeuralSplash launch />;
 }
