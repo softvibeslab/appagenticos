@@ -1,5 +1,13 @@
 # Piloto desplegado — 2026-12-05
 
+## Release vigente: instalación discreta · 5 dic 2026
+
+Ruta `/opt/agenticos-main/releases/pwa-subtle-20261205`, imagen `agenticos-main:pwa-subtle-20261205`. Reemplaza la tarjeta flotante por franja superior en flujo durante la primera visita; Perfil mantiene tarjeta condicional cuando no se detecta instalación. Lema actualizado a «Personas + IA, creando juntas». Código en commit `d002894` de appagenticos.
+
+Verificado: tipos/lint/build, siete pruebas Node en Docker y recorrido móvil (franja menor de 56 px, sin superposición, no repetición en segunda carga, Perfil independiente del cierre y ocultamiento tras detección). HTTPS portada/login con nuevo lema y health ok después del despliegue. Sin cambios de datos. Rollback de código desde la release `pwa-20261205`, conservando la base.
+
+Las secciones siguientes son historial de releases anteriores.
+
 ## Release vigente: PWA · 5 dic 2026
 
 Ruta: `/opt/agenticos-main/releases/pwa-20261205`; imagen `agenticos-main:pwa-20261205`. Hotfix de instalación, sin cambios de datos ni esquema. Manifiesto, iconos, aviso y guía `/instalar` publicados. Chrome reconoce instalación sin errores; guías iOS/Android/Mac/Windows incluidas. Ver `PWA.md` para pruebas y límites de compatibilidad.
