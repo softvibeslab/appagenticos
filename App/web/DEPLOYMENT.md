@@ -1,5 +1,13 @@
 # Piloto desplegado — 2026-12-05
 
+## Release vigente: PWA · 5 dic 2026
+
+Ruta: `/opt/agenticos-main/releases/pwa-20261205`; imagen `agenticos-main:pwa-20261205`. Hotfix de instalación, sin cambios de datos ni esquema. Manifiesto, iconos, aviso y guía `/instalar` publicados. Chrome reconoce instalación sin errores; guías iOS/Android/Mac/Windows incluidas. Ver `PWA.md` para pruebas y límites de compatibilidad.
+
+Rollback de código: `docker compose up -d --no-build --wait` desde `/opt/agenticos-main/releases/onboarding-20261205`, conservando el almacenamiento compartido. No restaurar una base antigua. El worker registrado es solo red; no conserva páginas privadas offline.
+
+Las secciones siguientes documentan versiones anteriores.
+
 ## Actualización vigente: onboarding (2026-12-05)
 
 - Release activa: `/opt/agenticos-main/releases/onboarding-20261205`; imagen `agenticos-main:onboarding-20261205`.

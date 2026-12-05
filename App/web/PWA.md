@@ -47,3 +47,14 @@ Para probar controles con Chrome CDP en 9333 y datos sintéticos, usar el servid
 La validación en Chrome y la simulación de instrucciones NO sustituyen una prueba física en iPhone, Android, Windows y Safari de Mac. Prueba manual recomendada: abrir la URL HTTPS, aceptar instalación según el navegador, abrir desde el icono, iniciar sesión y consultar el contexto; confirmar que la invitación no estorba al usar la app instalada.
 
 No requiere migración de base de datos. Revertir la imagen anterior quita la interfaz de instalación; un worker ya registrado seguirá siendo solo red hasta ser actualizado o eliminado por el navegador. No borrar otros service workers de sitios ajenos.
+
+## Resultado del hotfix · 5 dic 2026
+
+- Publicado en https://agenticapp.softvibes.cloud; ayuda en `/instalar`.
+- Release e imagen `pwa-20261205`. Respaldo previo verificado; contenedor healthy; sin cambios de esquema.
+- Tipos, lint y build aprobados; siete pruebas Node (contexto/API/PWA) aprobadas en la imagen Linux.
+- Recorrido CDP con descarte, acción explícita del instalador, evento appinstalled e iOS/standalone simulados: aprobado.
+- Chrome sobre HTTPS público: `Page.getInstallabilityErrors` devolvió lista vacía; invitación y botón nativo Instalar visibles; service worker controlando la página.
+- Manifiesto, iconos y worker públicos 200, tipo MIME correcto; worker no-store.
+- No se realizó instalación real en dispositivos iPhone/Android/Windows/Safari. La compatibilidad manual depende de versión y políticas del dispositivo.
+- Commit de código: `9f84bdd1ddae86c5fbe09e8a430b0883168579b4` en `softvibeslab/appagenticos`.
