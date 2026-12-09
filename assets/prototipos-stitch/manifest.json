@@ -1,0 +1,114 @@
+{
+  "ob-entrevista": {
+    "ok": true,
+    "screen": "projects/13886824146697703087/screens/6f772055c4f44291b83833f04cd23177",
+    "screenshot_url": "https://stitch.googleapis.com/v1/projects/13886824146697703087/files/d6c55d4a364344b19a2509aeff765b54:download",
+    "png": "/home/hatch/workspace/stitch-prototipos/screens/ob-entrevista.jpg",
+    "seconds": 74
+  },
+  "ob-diagnostico": {
+    "ok": true,
+    "screen": "projects/13886824146697703087/screens/8b143a711bbf4589a386c7509d9ee7fe",
+    "screenshot_url": "https://stitch.googleapis.com/v1/projects/13886824146697703087/files/439841fc949b4007a5f3e419b59e4020:download",
+    "png": "/home/hatch/workspace/stitch-prototipos/screens/ob-diagnostico.png",
+    "seconds": 47
+  },
+  "ob-grafo": {
+    "ok": true,
+    "screen": "projects/13886824146697703087/screens/120609a3706e454a9bc699b559737810",
+    "screenshot_url": "https://stitch.googleapis.com/v1/projects/13886824146697703087/files/56224d36fce042de94277781eb6fb010:download",
+    "png": "/home/hatch/workspace/stitch-prototipos/screens/ob-grafo.png",
+    "seconds": 45
+  },
+  "ob-elige-forma": {
+    "ok": true,
+    "screen": "projects/13886824146697703087/screens/b46fc6e1ea954c8c90183fc9e1ce2249",
+    "screenshot_url": "https://stitch.googleapis.com/v1/projects/13886824146697703087/files/a6e2a57ac7034cd9bc693e8d434447d5:download",
+    "png": "/home/hatch/workspace/stitch-prototipos/screens/ob-elige-forma.png",
+    "seconds": 57
+  },
+  "es-n1": {
+    "ok": true,
+    "screen": "projects/13886824146697703087/screens/cb6bc392bd014d2a9bfb465fb46f44b6",
+    "screenshot_url": "https://stitch.googleapis.com/v1/projects/13886824146697703087/files/c70eea06eed440e5a859f10bd0fdf159:download",
+    "png": "/home/hatch/workspace/stitch-prototipos/screens/es-n1.png",
+    "seconds": 42
+  },
+  "es-n2": {
+    "ok": true,
+    "screen": "projects/13886824146697703087/screens/4dba985fe8124141ae247b3decc98f42",
+    "screenshot_url": "https://stitch.googleapis.com/v1/projects/13886824146697703087/files/6718f42adf0d4c548c98ac3d53272b03:download",
+    "png": "/home/hatch/workspace/stitch-prototipos/screens/es-n2.png",
+    "seconds": 47
+  },
+  "es-n3": {
+    "ok": true,
+    "screen": "projects/13886824146697703087/screens/88f537f88c724eac84dbac9ae73587ad",
+    "screenshot_url": "https://stitch.googleapis.com/v1/projects/13886824146697703087/files/6a50a2d3ba454f6891613af4f399c0fe:download",
+    "png": "/home/hatch/workspace/stitch-prototipos/screens/es-n3.png",
+    "seconds": 54
+  },
+  "es-n4": {
+    "ok": true,
+    "screen": "projects/13886824146697703087/screens/2973326760a247d190e622d2179deb4f",
+    "screenshot_url": "https://stitch.googleapis.com/v1/projects/13886824146697703087/files/7d6d1613cfdf4fbe94f742f4a3a415b0:download",
+    "png": "/home/hatch/workspace/stitch-prototipos/screens/es-n4.png",
+    "seconds": 44
+  },
+  "nu-n1": {
+    "ok": true,
+    "screen": "projects/13886824146697703087/screens/5477913092dc41e0902b90adf4a96518",
+    "screenshot_url": "https://stitch.googleapis.com/v1/projects/13886824146697703087/files/ebfbefcde4ee4721b6b69d9525ebe352:download",
+    "png": "/home/hatch/workspace/stitch-prototipos/screens/nu-n1.png",
+    "seconds": 51
+  },
+  "nu-n2": {
+    "ok": true,
+    "screen": "projects/13886824146697703087/screens/dafbcd987d28446a8485bcf4b1288c3c",
+    "screenshot_url": "https://stitch.googleapis.com/v1/projects/13886824146697703087/files/e799285b554546499b126d32bb1e3ffd:download",
+    "png": "/home/hatch/workspace/stitch-prototipos/screens/nu-n2.png",
+    "seconds": 57
+  },
+  "nu-n3": {
+    "ok": true,
+    "screen": "projects/13886824146697703087/screens/33dc04de24a54eb29f50915fe26568e8",
+    "screenshot_url": "https://stitch.googleapis.com/v1/projects/13886824146697703087/files/8edad974938545de9231def333256813:download",
+    "png": "/home/hatch/workspace/stitch-prototipos/screens/nu-n3.png",
+    "seconds": 55
+  },
+  "nu-n4": {
+    "ok": true,
+    "screen": "projects/13886824146697703087/screens/6df13aa7b3b9406d93d1868e16391b48",
+    "screenshot_url": "https://stitch.googleapis.com/v1/projects/13886824146697703087/files/febaaad6f9ea4d8c9e4b8f72c7db0e8e:download",
+    "png": "/home/hatch/workspace/stitch-prototipos/screens/nu-n4.png",
+    "seconds": 53
+  },
+  "mu-n1": {
+    "ok": true,
+    "screen": "projects/13886824146697703087/screens/f94cee99163b43f3b77b0c165c29121f",
+    "screenshot_url": "https://stitch.googleapis.com/v1/projects/13886824146697703087/files/966e0eaf58f743f2b14332821edf8c6e:download",
+    "png": "/home/hatch/workspace/stitch-prototipos/screens/mu-n1.png",
+    "seconds": 58
+  },
+  "mu-n2": {
+    "ok": true,
+    "screen": "projects/13886824146697703087/screens/9b43575f25344827a084c7aac0827fd1",
+    "screenshot_url": "https://stitch.googleapis.com/v1/projects/13886824146697703087/files/87bc588b84494c138284f35f622d923b:download",
+    "png": "/home/hatch/workspace/stitch-prototipos/screens/mu-n2.jpg",
+    "seconds": 69
+  },
+  "mu-n3": {
+    "ok": true,
+    "screen": "projects/13886824146697703087/screens/9bbab12e58db4d10aafffcbcfc31378a",
+    "screenshot_url": "https://stitch.googleapis.com/v1/projects/13886824146697703087/files/13af7b7b2d6449ce8c6a1f4ec68529b2:download",
+    "png": "/home/hatch/workspace/stitch-prototipos/screens/mu-n3.jpg",
+    "seconds": 65
+  },
+  "mu-n4": {
+    "ok": true,
+    "screen": "projects/13886824146697703087/screens/dd6174ec94074c2cbad958cbf0be8d1c",
+    "screenshot_url": "https://stitch.googleapis.com/v1/projects/13886824146697703087/files/9f79df51c0bf4c5aa4a31636d4d31656:download",
+    "png": "/home/hatch/workspace/stitch-prototipos/screens/mu-n4.jpg",
+    "seconds": 60
+  }
+}
