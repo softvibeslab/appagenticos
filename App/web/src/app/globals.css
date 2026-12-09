@@ -88,6 +88,14 @@ body {
 .legal-prose th, .legal-prose td { border: 1px solid var(--color-acero); padding: .6rem .75rem; text-align: left; vertical-align: top; }
 .legal-prose th { color: var(--color-blanco); background: var(--color-grafito); font-weight: 600; }
 
+/* Studio backdrop for Compañero. The canvas stays transparent; the green glow is the bloom pass. */
+.companion-stage {
+  background:
+    radial-gradient(ellipse 50% 18% at 50% 88%, rgba(0, 0, 0, 0.55), transparent 72%),
+    radial-gradient(ellipse 80% 46% at 50% 108%, rgba(46, 245, 155, 0.1), transparent 62%),
+    linear-gradient(180deg, #1a2421 0%, #121816 58%, #0c100f 100%);
+}
+
 /* Branded install surface: quiet, in-flow, no glow on the logo. */
 .install-banner {
   background: linear-gradient(110deg, var(--color-grafito), var(--color-grafito-alto));

@@ -1,0 +1,77 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { COMPANION_MODELS, selectCompanionLod } from "../src/components/companion/lod.ts";
+import { canonicalViseme, expressionOverrides } from "../src/components/companion/expressions.ts";
+
+function gltfJson(path: string) {
+  const data = readFileSync(path);
+  assert.equal(data.readUInt32LE(0), 0x46546c67);
+  const length = data.readUInt32LE(8);
+  let offset = 12;
+  while (offset < length) {
+    const chunkLength = data.readUInt32LE(offset);
+    const chunkType = data.readUInt32LE(offset + 4);
+    offset += 8;
+    if (chunkType === 0x4e4f534a) return JSON.parse(data.subarray(offset, offset + chunkLength).toString("utf8"));
+    offset += chunkLength;
+  }
+  throw new Error(`Sin JSON en ${path}`);
+}
+
+test("elige un solo nivel según pantalla y dispositivo", () => {
+  assert.equal(selectCompanionLod({ preference: "low", viewportWidth: 1400 }), "low");
+  assert.equal(selectCompanionLod({ preference: "auto", viewportWidth: 1440, saveData: true }), "low");
+  assert.equal(selectCompanionLod({ viewportWidth: 390, hardwareConcurrency: 8, deviceMemoryGb: 8 }), "low");
+  assert.equal(selectCompanionLod({ viewportWidth: 800, hardwareConcurrency: 8, deviceMemoryGb: 8 }), "medium");
+  assert.equal(selectCompanionLod({ viewportWidth: 1280, hardwareConcurrency: 8, deviceMemoryGb: 8 }), "high");
+  assert.equal(selectCompanionLod({ viewportWidth: 1280, hardwareConcurrency: 8, deviceMemoryGb: 4 }), "medium");
+  assert.equal(selectCompanionLod({ viewportWidth: 1280, hardwareConcurrency: 2, deviceMemoryGb: 8 }), "low");
+});
+
+test("visemas y mandíbula: el visema gana a la voz, jawOpen gana a ambos", () => {
+  assert.equal(canonicalViseme("viseme_aa"), "aa");
+  assert.equal(canonicalViseme("PP"), "PP");
+  assert.equal(canonicalViseme("no-existe"), null);
+
+  const fromVoice = expressionOverrides({ audioLevel: 0.5 });
+  assert.equal(fromVoice.jawOpen, 0.5);
+  assert.ok((fromVoice.mouthOpen ?? 0) > 0);
+  assert.equal(fromVoice.viseme_aa, undefined);
+
+  const fromViseme = expressionOverrides({ audioLevel: 0.9, viseme: { id: "viseme_aa", weight: 1 } });
+  assert.equal(fromViseme.viseme_aa, 1);
+  assert.equal(fromViseme.viseme_sil, 0);
+  assert.ok((fromViseme.jawOpen ?? 0) > 0.5);
+  assert.notEqual(fromViseme.jawOpen, 0.9);
+
+  const closed = expressionOverrides({
+    audioLevel: 1,
+    viseme: { id: "aa" },
+    expression: { jawOpen: 0, smile: 1, blink: 0.25 },
+  });
+  assert.equal(closed.jawOpen, 0);
+  assert.equal(closed.mouthSmile, 1);
+  assert.equal(closed.mouthSmileLeft, 1);
+  assert.equal(closed.eyeBlinkLeft, 0.25);
+  assert.equal(closed.eyeBlinkRight, 0.25);
+
+  const clipKeepsSmile = expressionOverrides({ expression: { blink: 1 } });
+  assert.equal(clipKeepsSmile.mouthSmile, undefined);
+  assert.equal(clipKeepsSmile.eyeBlinkLeft, 1);
+});
+
+test("los tres GLB traen Idle, Wave, la cara y el brillo", () => {
+  for (const [level, url] of Object.entries(COMPANION_MODELS)) {
+    const gltf = gltfJson(`public${url}`);
+    const clips = gltf.animations.map((clip: { name: string }) => clip.name).sort();
+    assert.deepEqual(clips, ["Idle", "Wave"], level);
+    assert.ok(gltf.extensionsUsed?.includes("KHR_materials_emissive_strength"), level);
+    const face = gltf.meshes.find((mesh: { name: string }) => mesh.name === "Compa_Face");
+    assert.ok(face, level);
+    for (const name of ["jawOpen", "mouthSmile", "eyeBlinkLeft", "viseme_aa", "viseme_sil"]) {
+      assert.ok(face.extras.targetNames.includes(name), `${level} ${name}`);
+    }
+    assert.equal(gltf.skins[0].joints.length, 46, level);
+  }
+});
