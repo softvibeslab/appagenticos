@@ -104,10 +104,10 @@ export function CompanionDemo() {
 
         <section className="space-y-4 rounded-[24px] border border-acero bg-grafito p-5">
           <div className="flex flex-wrap gap-3">
-            <Button type="button" variant={outfit === "base" ? "primary" : "secondary"} onClick={() => setOutfit("base")}>
+            <Button type="button" variant={outfit === "base" ? "primary" : "secondary"} onClick={() => { setLod(null); setOutfit("base"); }}>
               Base
             </Button>
-            <Button type="button" variant={outfit === "staff" ? "primary" : "secondary"} onClick={() => setOutfit("staff")}>
+            <Button type="button" variant={outfit === "staff" ? "primary" : "secondary"} onClick={() => { setLod(null); setOutfit("staff"); }}>
               Staff
             </Button>
             <Button type="button" onClick={() => { setLoopWave(false); setGreet(false); setWaves((value) => value + 1); }}>

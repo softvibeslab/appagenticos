@@ -9,7 +9,7 @@ import { AnimationMixer, HalfFloatType, type Group, type Material, type Mesh, ty
 import { clone as cloneSkinned } from "three/addons/utils/SkeletonUtils.js";
 import { stepCompanionFrame } from "./frame";
 import { companionModelUrl, readLodSignals, selectCompanionLod, type CompanionLod } from "./lod";
-import { playGreetingWave, syncBaseClip } from "./playback";
+import { claimGreeting, playGreetingWave, syncBaseClip } from "./playback";
 import { CompanionError, CompanionFallback } from "./CompanionFallback";
 import type { CompanionAvatarProps } from "./types";
 
@@ -58,11 +58,13 @@ type ModelProps = {
   audioLevel: number | undefined;
   audioLevelRef: RefObject<number | undefined> | undefined;
   reducedMotion: boolean;
+  /** Survives a model remount so a new outfit does not replay the last greeting. */
+  playedWave: RefObject<number>;
   onReady: () => void;
   onWaveEnd: () => void;
 };
 
-function CompaModel({ url, animation, waveToken, expression, viseme, audioLevel, audioLevelRef, reducedMotion, onReady, onWaveEnd }: ModelProps) {
+function CompaModel({ url, animation, waveToken, expression, viseme, audioLevel, audioLevelRef, reducedMotion, playedWave, onReady, onWaveEnd }: ModelProps) {
   const gltf = useGLTF(url);
   const model = useMemo(() => {
     const cloned = cloneSkinned(gltf.scene) as Group;
@@ -74,7 +76,6 @@ function CompaModel({ url, animation, waveToken, expression, viseme, audioLevel,
   const invalidate = useThree((state) => state.invalidate);
   const onWaveEndRef = useRef(onWaveEnd);
   const announced = useRef(false);
-  const playedWave = useRef(0);
   const morphMemory = useRef(new Map<string, number>());
   const stillPose = useRef<Float32Array | null>(null);
 
@@ -95,16 +96,14 @@ function CompaModel({ url, animation, waveToken, expression, viseme, audioLevel,
   }, [animation, gltf.animations, invalidate, mixer, model, reducedMotion]);
 
   useLayoutEffect(() => {
-    if (waveToken === 0 || playedWave.current === waveToken) return;
-    if (reducedMotion || animation !== "idle") return;
-    playedWave.current = waveToken;
+    if (!claimGreeting(playedWave, waveToken, !reducedMotion && animation === "idle")) return;
     return playGreetingWave({
       mixer,
       clips: gltf.animations,
       root: model,
       onWaveEnd: () => onWaveEndRef.current(),
     });
-  }, [animation, gltf.animations, mixer, model, reducedMotion, waveToken]);
+  }, [animation, gltf.animations, mixer, model, playedWave, reducedMotion, waveToken]);
 
   useLayoutEffect(() => {
     if (announced.current) return;
@@ -233,6 +232,7 @@ export function CompanionAvatar({
   const greetSeen = useRef(greet);
   const signalSeen = useRef(waveSignal);
   const [waveToken, setWaveToken] = useState(() => (greet ? 1 : 0));
+  const playedWaveRef = useRef(0);
   const onReadyProp = useRef(onReady);
   const onWaveEndProp = useRef(onWaveEnd);
 
@@ -317,6 +317,7 @@ export function CompanionAvatar({
                 audioLevel={audioLevel}
                 audioLevelRef={audioLevelRef}
                 reducedMotion={reducedMotion}
+                playedWave={playedWaveRef}
                 onReady={() => {
                   setReady(true);
                   onReadyProp.current?.({ lod: variant === "staff" ? "high" : lod, variant });

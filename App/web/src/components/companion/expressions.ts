@@ -26,7 +26,7 @@ const VISEME_JAW: Record<VisemeId, number> = {
 export const SMILE_BROW = 0.8;
 
 export type ExpressionInput = {
-  /** 0–1. Drives `mouthSmile` and both corner smiles. Omit to keep the clip. */
+  /** 0–1. Drives the smile and, at 0.8× that weight, the outer brows. Omit to keep the clip. */
   smile?: number;
   /** 0–1. Drives both eye blinks. Omit to keep the clip's blinks. */
   blink?: number;
