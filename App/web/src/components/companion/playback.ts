@@ -96,7 +96,7 @@ export function playGreetingWave(input: {
   const onFinished = (event: { action: AnimationAction }) => {
     if (!active || event.action !== wave) return;
     loop(idle, 0.25);
-    wave.stop();
+    wave.fadeOut(0.25);
     input.onWaveEnd();
   };
   input.mixer.addEventListener("finished", onFinished);

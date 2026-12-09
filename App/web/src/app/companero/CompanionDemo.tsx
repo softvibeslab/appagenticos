@@ -68,7 +68,7 @@ export function CompanionDemo() {
     setShownLevel(0);
   }
 
-  const sliderLevel = voice ? shownLevel : audioLevel;
+  const sliderLevel = voice ? (reducedMotion ? 0.45 : shownLevel) : audioLevel;
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,28rem)_minmax(0,1fr)]">
@@ -118,16 +118,7 @@ export function CompanionDemo() {
             <Button
               type="button"
               variant={voice ? "primary" : "secondary"}
-              onClick={() => {
-                if (voice) stopVoice();
-                else {
-                  if (reducedMotion) {
-                    levelRef.current = 0.45;
-                    setShownLevel(0.45);
-                  }
-                  setVoice(true);
-                }
-              }}
+              onClick={() => (voice ? stopVoice() : setVoice(true))}
             >
               {voice ? "Detener voz de prueba" : "Simular voz"}
             </Button>

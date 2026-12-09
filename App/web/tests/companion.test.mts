@@ -62,19 +62,24 @@ test("visemas y mandíbula: el visema gana a la voz, jawOpen gana a ambos", () =
 });
 
 test("el suavizado llega al visema aunque el clip ponga el morph en cero cada frame", () => {
-  const dictionary = { jawOpen: 0 };
-  const influences = [0];
+  const dictionary = { jawOpen: 0, viseme_aa: 1 };
+  const influences = [0, 0];
   const memory = new Map<string, number>();
   for (let frame = 0; frame < 40; frame += 1) {
     influences[0] = 0;
-    applyMorphOverrides(dictionary, influences, { jawOpen: 1 }, memory, 0.2);
+    influences[1] = 0;
+    applyMorphOverrides(dictionary, influences, { jawOpen: 1, viseme_aa: 1 }, memory, 0.2);
   }
-  assert.ok(influences[0] > 0.95, `se quedó en ${influences[0]}`);
+  assert.ok(influences[0] > 0.95, `jawOpen se quedó en ${influences[0]}`);
+  assert.ok(influences[1] > 0.95, `viseme_aa se quedó en ${influences[1]}`);
 
   influences[0] = 0.35;
+  influences[1] = 0.1;
   applyMorphOverrides(dictionary, influences, {}, memory, 0.2);
   assert.equal(influences[0], 0.35);
+  assert.equal(influences[1], 0.1);
   assert.equal(memory.has("jawOpen"), false);
+  assert.equal(memory.has("viseme_aa"), false);
 });
 
 test("los tres GLB traen Idle, Wave, la cara y el brillo", () => {

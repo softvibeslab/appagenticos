@@ -274,7 +274,7 @@ export function CompanionAvatar({
           <Canvas
             key={attempt}
             flat
-            frameloop={reducedMotion ? "demand" : "always"}
+            frameloop={reducedMotion && !audioLevelRef ? "demand" : "always"}
             dpr={lod === "low" ? 1 : [1, 1.6]}
             camera={{ fov: 26, near: 0.1, far: 20, position: [0, 0.5, 2.28] }}
             gl={{
