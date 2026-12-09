@@ -9,7 +9,8 @@ import { AnimationMixer, HalfFloatType, type Group, type Material, type Mesh, ty
 import { clone as cloneSkinned } from "three/addons/utils/SkeletonUtils.js";
 import { stepCompanionFrame } from "./frame";
 import { companionModelUrl, readLodSignals, selectCompanionLod, type CompanionLod } from "./lod";
-import { claimGreeting, playGreetingWave, syncBaseClip } from "./playback";
+import { playGreetingWave, syncBaseClip } from "./playback";
+import { claimGreeting } from "./greeting";
 import { CompanionError, CompanionFallback } from "./CompanionFallback";
 import type { CompanionAvatarProps } from "./types";
 

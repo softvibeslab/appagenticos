@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { COMPANION_MODELS, COMPANION_STAFF_MODEL, companionModelUrl, selectCompanionLod } from "../src/components/companion/lod.ts";
 import { SMILE_BROW, VISEMES, applyMorphOverrides, canonicalViseme, expressionOverrides, visemeMorphName } from "../src/components/companion/expressions.ts";
+import { claimGreeting } from "../src/components/companion/greeting.ts";
 
 function gltfJson(path: string) {
   const data = readFileSync(path);
@@ -18,6 +19,20 @@ function gltfJson(path: string) {
   }
   throw new Error(`Sin JSON en ${path}`);
 }
+
+test("un saludo bloqueado no se recupera después", () => {
+  const played = { current: 0 };
+  assert.equal(claimGreeting(played, 0, true), false);
+  assert.equal(played.current, 0);
+
+  assert.equal(claimGreeting(played, 1, false), false);
+  assert.equal(played.current, 1);
+  assert.equal(claimGreeting(played, 1, true), false);
+
+  assert.equal(claimGreeting(played, 2, true), true);
+  assert.equal(played.current, 2);
+  assert.equal(claimGreeting(played, 2, true), false);
+});
 
 test("elige un solo nivel según pantalla y dispositivo", () => {
   assert.equal(selectCompanionLod({ preference: "low", viewportWidth: 1400 }), "low");

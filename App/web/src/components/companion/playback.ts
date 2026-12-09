@@ -74,13 +74,6 @@ export function syncBaseClip(input: {
   };
 }
 
-/** True only the first time this token should play. The ref lives above the keyed model. */
-export function claimGreeting(played: { current: number }, token: number, allow: boolean): boolean {
-  if (!allow || token === 0 || played.current === token) return false;
-  played.current = token;
-  return true;
-}
-
 /** Play Wave once, then hand the body back to Idle. Cleanup stops the clip; it does not pretend to fade. */
 export function playGreetingWave(input: {
   mixer: AnimationMixer;
