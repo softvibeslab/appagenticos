@@ -11,17 +11,23 @@
     "typecheck": "tsc --noEmit",
     "test:context": "node --test tests/context.test.mts",
     "test:pwa": "node --test tests/pwa.test.mts",
-    "test:context:http": "node --test tests/context-http.test.mts"
+    "test:context:http": "node --test tests/context-http.test.mts",
+    "test:companion": "node --test tests/companion.test.mts"
   },
   "dependencies": {
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "@react-three/postprocessing": "^3.2.2",
     "better-auth": "^1.7.29",
     "better-sqlite3": "^13.2.0",
     "lucide-react": "^1.87.0",
     "next": "16.5.0",
+    "postprocessing": "^6.39.6",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "resend": "^6.42.0",
-    "server-only": "^0.0.1"
+    "server-only": "^0.0.1",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
@@ -29,6 +35,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "0.187.0",
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
     "tailwindcss": "4.3.3",

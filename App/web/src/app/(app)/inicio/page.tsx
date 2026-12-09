@@ -6,19 +6,24 @@ import { firstName } from "@/lib/display-name";
 import { memberContext } from "@/lib/member-context";
 import { steps } from "@/lib/context-schema";
 import { InstallInvite } from "@/components/pwa/InstallInvite";
+import { CompanionSlot } from "@/components/companion/CompanionSlot";
 
 export const metadata: Metadata = { title: "Inicio" };
 export default async function InicioPage() {
   const { user } = await requireSession();
   const state = memberContext.read(user.id);
   const context = state.confirmed;
+  const name = context?.preferredName || firstName(user);
   const hasDraft = state.revision > 0 && (!context || JSON.stringify(state.draft) !== JSON.stringify(context));
   return <>
     <InstallInvite />
-    <header className="space-y-2">
-      <h1 className="font-display text-3xl font-extrabold sm:text-4xl">Hola, {context?.preferredName || firstName(user)}</h1>
-      <p className="break-words text-lg">{context?.projectName || "Empecemos con tu proyecto"}</p>
-      <p className="whitespace-pre-wrap break-words text-niebla">{context ? `Tu objetivo: ${context.goal}` : "Cuéntanos qué haces y qué quieres mejorar. Tú revisas y confirmas lo que guardamos."}</p>
+    <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-8">
+      <CompanionSlot greet label={`Compañero saluda a ${name}`} className="mx-auto h-60 w-44 shrink-0 sm:mx-0" />
+      <div className="min-w-0 space-y-2">
+        <h1 className="font-display text-3xl font-extrabold sm:text-4xl">Hola, {name}</h1>
+        <p className="break-words text-lg">{context?.projectName || "Empecemos con tu proyecto"}</p>
+        <p className="whitespace-pre-wrap break-words text-niebla">{context ? `Tu objetivo: ${context.goal}` : "Cuéntanos qué haces y qué quieres mejorar. Tú revisas y confirmas lo que guardamos."}</p>
+      </div>
     </header>
     <Card highlight>
       <Chip tone={context && !hasDraft ? "verde" : "aviso"}>{hasDraft ? "Borrador pendiente de confirmar" : context ? "Contexto guardado" : "Tu primer paso"}</Chip>

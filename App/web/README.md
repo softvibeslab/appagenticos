@@ -41,6 +41,49 @@ src/
   lib/                     auth, sesión, base de datos, correo, datos de ejemplo
 ```
 
+## Compañero (avatar 3D)
+
+La mascota **Compañero AgenticOS** vive en `src/components/companion`. La app es React, así que el visor es `@react-three/fiber` (con drei y un bloom de `@react-three/postprocessing`): hace falta cruzar Idle/Wave, pisar morph targets por frame y encender el verde emisivo. `<model-viewer>` no deja hacer eso con la misma precisión.
+
+`CompanionSlot` carga three.js solo en el cliente y solo en las rutas que lo pintan. El resto de la app no descarga el GLB.
+
+- **`/inicio`** — saluda una vez (`greet`) junto al «Hola». Requiere sesión.
+- **`/companero`** — página pública para revisar saludo, sonrisa, parpadeo, visemas y un nivel de voz falso. No inicia sesión ni toca producción.
+
+```tsx
+import { CompanionSlot } from "@/components/companion/CompanionSlot";
+
+<CompanionSlot
+  greet
+  label="Compañero"
+  waveSignal={saludos}
+  variant="base"
+  expression={{ smile: 1, blink: 0 }}
+  viseme={{ id: "aa", weight: 1 }}
+  audioLevel={nivel}
+/>
+```
+
+- `variant` es `"base"` (defecto) o `"staff"`. Staff carga siempre el GLB completo, con gafete y el hueso `Halo`.
+- `animation` es `"idle"` (bucle) o `"wave"` (bucle). Con `"idle"`, `greet` y cada cambio de `waveSignal` reproducen Wave una vez y vuelven a Idle. Con `"wave"`, Wave se queda en bucle y esas señales no lo interrumpen. Si el sistema pide menos movimiento, no hay saludo.
+- Si omites `smile` o `blink`, manda el clip (Idle y Wave ya sonríen, parpadean y levantan las cejas externas). Un número de 0 a 1 los pisa; la sonrisa también pone `browOuterUpLeft` y `browOuterUpRight` en 0.8 × sonrisa (80 % con sonrisa 1), igual que el clip a plena sonrisa.
+- `viseme.id` acepta `aa` o `viseme_aa` (también `PP`, `sil`, `E`…). Tiene prioridad sobre `audioLevel`.
+- `audioLevel` (0–1) abre `jawOpen` y `mouthOpen` cuando aún no hay un flujo de visemas. `expression.jawOpen` gana a los dos. Sirve para un lip-sync futuro; esta entrega no conecta un agente de voz.
+- `lod`: `"auto"` (defecto), `"high"`, `"medium"` o `"low"`. En auto mira el ancho de la ventana, `deviceMemory`, los núcleos y Save-Data, y descarga **un** archivo.
+
+Los GLB de la v2 están en `public/models/compa/`:
+
+| Archivo | Uso |
+|---|---|
+| `compa_v2.glb` | base alto, 5 726 triángulos |
+| `compa_v2_lod1.glb` | base medio, 1 912 |
+| `compa_v2_lod2.glb` | base bajo, 684 |
+| `compa_v2_staff.glb` | staff, solo LOD0, 5 974, con gafete y hueso `Halo` |
+
+Para cambiar los modelos base, sustituye los tres GLB base (46 huesos, clips `Idle` y `Wave`, malla `Compa_Face` con los 36 morph targets). El staff es aparte: los mismos clips y la misma cara, más el hueso `Halo` (47 huesos). También puedes editar las rutas en `src/components/companion/lod.ts`. El brillo usa `KHR_materials_emissive_strength`; three.js lo lee al cargar y el componente añade un bloom suave. Con `prefers-reduced-motion` el cuerpo se queda en un fotograma sonriente, sin saludo ni bloom; la boca sigue a los visemas y al nivel de voz. Si el nivel cambia muchas veces por segundo, pásalo en `audioLevelRef` para no volver a pintar la página en cada muestra.
+
+Límites: el nivel de detalle se elige al montar (no cambia al redimensionar); staff no tiene LOD; sin WebGL se muestra un error con reintento; el lip-sync todavía no está unido a audio real. En `/companero` hay un interruptor Base / Staff.
+
 ## Marca
 
 Los tokens están en `src/app/globals.css` (`@theme`) y son solo los del Brand Book: `negro #070B0B`, `grafito #111817`, `acero #25302E`, `niebla #8E9C98`, `blanco #F5F7F4`, `verde #2EF59B` (máx. 10%), `menta`, `cristal`, `esmeralda`, `bosque`, más `aviso` y `error` solo para estados con ícono. Fuentes Inter Tight e Inter (OFL, incluidas en `src/fonts`). Íconos de línea 1.75 px (lucide).
