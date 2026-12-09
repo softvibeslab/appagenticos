@@ -57,29 +57,32 @@ import { CompanionSlot } from "@/components/companion/CompanionSlot";
   greet
   label="Compañero"
   waveSignal={saludos}
+  variant="base"
   expression={{ smile: 1, blink: 0 }}
   viseme={{ id: "aa", weight: 1 }}
   audioLevel={nivel}
 />
 ```
 
+- `variant` es `"base"` (defecto) o `"staff"`. Staff carga siempre el GLB completo, con gafete y el hueso `Halo`.
 - `animation` es `"idle"` (bucle) o `"wave"` (bucle). Con `"idle"`, `greet` y cada cambio de `waveSignal` reproducen Wave una vez y vuelven a Idle. Con `"wave"`, Wave se queda en bucle y esas señales no lo interrumpen. Si el sistema pide menos movimiento, no hay saludo.
-- Si omites `smile` o `blink`, manda el clip (Idle y Wave ya sonríen y parpadean). Un número de 0 a 1 los pisa.
+- Si omites `smile` o `blink`, manda el clip (Idle y Wave ya sonríen, parpadean y levantan las cejas externas). Un número de 0 a 1 los pisa; la sonrisa también pone `browOuterUpLeft` y `browOuterUpRight` al 80 %, igual que el clip.
 - `viseme.id` acepta `aa` o `viseme_aa` (también `PP`, `sil`, `E`…). Tiene prioridad sobre `audioLevel`.
 - `audioLevel` (0–1) abre `jawOpen` y `mouthOpen` cuando aún no hay un flujo de visemas. `expression.jawOpen` gana a los dos. Sirve para un lip-sync futuro; esta entrega no conecta un agente de voz.
 - `lod`: `"auto"` (defecto), `"high"`, `"medium"` o `"low"`. En auto mira el ancho de la ventana, `deviceMemory`, los núcleos y Save-Data, y descarga **un** archivo.
 
-Los GLB están en `public/models/compa/`:
+Los GLB de la v2 están en `public/models/compa/`:
 
 | Archivo | Uso |
 |---|---|
-| `compa_v1.glb` | alto, 4 480 triángulos |
-| `compa_v1_lod1.glb` | medio, 1 674 |
-| `compa_v1_lod2.glb` | bajo, 562 |
+| `compa_v2.glb` | base alto, 5 726 triángulos |
+| `compa_v2_lod1.glb` | base medio, 1 912 |
+| `compa_v2_lod2.glb` | base bajo, 684 |
+| `compa_v2_staff.glb` | staff, solo LOD0, 5 974, con gafete y hueso `Halo` |
 
-Para cambiar el modelo, sustituye esos tres archivos (mismo esqueleto, clips `Idle` y `Wave`, malla `Compa_Face` con los morph targets) o edita las rutas en `src/components/companion/lod.ts`. El brillo usa `KHR_materials_emissive_strength`; three.js lo lee al cargar y el componente añade un bloom suave. Con `prefers-reduced-motion` el cuerpo se queda en un fotograma sonriente, sin saludo ni bloom; la boca sigue a los visemas y al nivel de voz. Si el nivel cambia muchas veces por segundo, pásalo en `audioLevelRef` para no volver a pintar la página en cada muestra.
+Para cambiar el modelo, sustituye esos archivos (mismo esqueleto, clips `Idle` y `Wave`, malla `Compa_Face` con los 36 morph targets) o edita las rutas en `src/components/companion/lod.ts`. El brillo usa `KHR_materials_emissive_strength`; three.js lo lee al cargar y el componente añade un bloom suave. Con `prefers-reduced-motion` el cuerpo se queda en un fotograma sonriente, sin saludo ni bloom; la boca sigue a los visemas y al nivel de voz. Si el nivel cambia muchas veces por segundo, pásalo en `audioLevelRef` para no volver a pintar la página en cada muestra.
 
-Límites: el nivel de detalle se elige al montar (no cambia al redimensionar); sin WebGL se muestra un error con reintento; el lip-sync todavía no está unido a audio real.
+Límites: el nivel de detalle se elige al montar (no cambia al redimensionar); staff no tiene LOD; sin WebGL se muestra un error con reintento; el lip-sync todavía no está unido a audio real. En `/companero` hay un interruptor Base / Staff.
 
 ## Marca
 

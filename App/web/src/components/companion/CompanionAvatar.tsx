@@ -8,7 +8,7 @@ import { ToneMappingMode } from "postprocessing";
 import { AnimationMixer, HalfFloatType, type Group, type Material, type Mesh, type MeshStandardMaterial, type Object3D, type SkinnedMesh } from "three";
 import { clone as cloneSkinned } from "three/addons/utils/SkeletonUtils.js";
 import { stepCompanionFrame } from "./frame";
-import { COMPANION_MODELS, readLodSignals, selectCompanionLod, type CompanionLod } from "./lod";
+import { companionModelUrl, readLodSignals, selectCompanionLod, type CompanionLod } from "./lod";
 import { playGreetingWave, syncBaseClip } from "./playback";
 import { CompanionError, CompanionFallback } from "./CompanionFallback";
 import type { CompanionAvatarProps } from "./types";
@@ -212,16 +212,23 @@ export function CompanionAvatar({
   viseme,
   audioLevel,
   audioLevelRef,
+  variant = "base",
   lod: lodPreference = "auto",
   onReady,
   onWaveEnd,
 }: CompanionAvatarProps) {
   const lod = useState(() => selectCompanionLod(readLodSignals(lodPreference)))[0];
-  const url = COMPANION_MODELS[lod];
+  const url = companionModelUrl(variant, lod);
+  const [shownUrl, setShownUrl] = useState(url);
   const [reducedMotion, setReducedMotion] = useState(prefersReducedMotion);
   const [webgl, setWebgl] = useState(webglAvailable);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
+  if (shownUrl !== url) {
+    setShownUrl(url);
+    setReady(false);
+    setFailed(false);
+  }
   const [attempt, setAttempt] = useState(0);
   const greetSeen = useRef(greet);
   const signalSeen = useRef(waveSignal);
@@ -266,7 +273,8 @@ export function CompanionAvatar({
       className={`companion-stage relative h-full w-full overflow-hidden rounded-[24px] border border-acero ${className ?? ""}`}
       data-testid="companion-avatar"
       data-state={failed || !webgl ? "error" : ready ? "ready" : "loading"}
-      data-lod={lod}
+      data-lod={variant === "staff" ? "high" : lod}
+      data-variant={variant}
     >
       {webgl && !failed && (
         <ModelBoundary resetKey={attempt} onError={() => setFailed(true)}>
@@ -300,6 +308,7 @@ export function CompanionAvatar({
             </mesh>
             <Suspense fallback={null}>
               <CompaModel
+                key={url}
                 url={url}
                 animation={animation}
                 waveToken={waveToken}
@@ -310,7 +319,7 @@ export function CompanionAvatar({
                 reducedMotion={reducedMotion}
                 onReady={() => {
                   setReady(true);
-                  onReadyProp.current?.({ lod });
+                  onReadyProp.current?.({ lod: variant === "staff" ? "high" : lod, variant });
                 }}
                 onWaveEnd={() => onWaveEndProp.current?.()}
               />

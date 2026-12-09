@@ -22,6 +22,9 @@ const VISEME_JAW: Record<VisemeId, number> = {
   U: 0.34,
 };
 
+/** Idle and Wave raise the outer brows to this weight at a full smile. */
+export const SMILE_BROW = 0.8;
+
 export type ExpressionInput = {
   /** 0–1. Drives `mouthSmile` and both corner smiles. Omit to keep the clip. */
   smile?: number;
@@ -69,6 +72,8 @@ export function expressionOverrides(input: {
     set.mouthSmile = weight;
     set.mouthSmileLeft = weight;
     set.mouthSmileRight = weight;
+    set.browOuterUpLeft = weight * SMILE_BROW;
+    set.browOuterUpRight = weight * SMILE_BROW;
   }
 
   const blink = input.expression?.blink;

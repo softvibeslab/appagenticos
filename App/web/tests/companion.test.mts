@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { COMPANION_MODELS, selectCompanionLod } from "../src/components/companion/lod.ts";
-import { VISEMES, applyMorphOverrides, canonicalViseme, expressionOverrides, visemeMorphName } from "../src/components/companion/expressions.ts";
+import { COMPANION_MODELS, COMPANION_STAFF_MODEL, companionModelUrl, selectCompanionLod } from "../src/components/companion/lod.ts";
+import { SMILE_BROW, VISEMES, applyMorphOverrides, canonicalViseme, expressionOverrides, visemeMorphName } from "../src/components/companion/expressions.ts";
 
 function gltfJson(path: string) {
   const data = readFileSync(path);
@@ -52,6 +52,9 @@ test("visemas y mandíbula: el visema gana a la voz, jawOpen gana a ambos", () =
   });
   assert.equal(closed.jawOpen, 0);
   assert.equal(closed.mouthSmile, 1);
+  assert.equal(closed.browOuterUpLeft, SMILE_BROW);
+  assert.equal(closed.browOuterUpRight, SMILE_BROW);
+  assert.equal(expressionOverrides({}).browOuterUpLeft, undefined);
   assert.equal(closed.mouthSmileLeft, 1);
   assert.equal(closed.eyeBlinkLeft, 0.25);
   assert.equal(closed.eyeBlinkRight, 0.25);
@@ -82,12 +85,31 @@ test("el suavizado llega al visema aunque el clip ponga el morph en cero cada fr
   assert.equal(memory.has("viseme_aa"), false);
 });
 
-test("los tres GLB traen Idle, Wave, la cara y el brillo", () => {
-  const expressionTargets = ["jawOpen", "mouthOpen", "mouthSmile", "mouthSmileLeft", "mouthSmileRight", "eyeBlinkLeft", "eyeBlinkRight"];
-  for (const [level, url] of Object.entries(COMPANION_MODELS)) {
-    const gltf = gltfJson(`public${url}`);
+function triangleCount(gltf: { accessors: { count: number }[]; meshes: { primitives: { indices?: number }[] }[] }) {
+  let tris = 0;
+  for (const mesh of gltf.meshes) {
+    for (const prim of mesh.primitives) {
+      if (prim.indices !== undefined) tris += gltf.accessors[prim.indices].count / 3;
+    }
+  }
+  return tris;
+}
+
+test("los GLB v2 traen Idle, Wave, la cara, las cejas y el brillo", () => {
+  const expressionTargets = ["jawOpen", "mouthOpen", "mouthSmile", "mouthSmileLeft", "mouthSmileRight", "eyeBlinkLeft", "eyeBlinkRight", "browInnerUp", "browDownLeft", "browDownRight", "browOuterUpLeft", "browOuterUpRight"];
+  const expected: Record<string, { url: string; tris: number; joints: number }> = {
+    high: { url: COMPANION_MODELS.high, tris: 5726, joints: 46 },
+    medium: { url: COMPANION_MODELS.medium, tris: 1912, joints: 46 },
+    low: { url: COMPANION_MODELS.low, tris: 684, joints: 46 },
+    staff: { url: COMPANION_STAFF_MODEL, tris: 5974, joints: 47 },
+  };
+  assert.equal(companionModelUrl("staff", "low"), COMPANION_STAFF_MODEL);
+  assert.equal(companionModelUrl("base", "medium"), COMPANION_MODELS.medium);
+  for (const [level, spec] of Object.entries(expected)) {
+    const gltf = gltfJson(`public${spec.url}`);
     const clips = gltf.animations.map((clip: { name: string }) => clip.name).sort();
     assert.deepEqual(clips, ["Idle", "Wave"], level);
+    assert.equal(triangleCount(gltf), spec.tris, level);
     const glow = gltf.materials.find((material: { name: string }) => material.name === "Compa_Glow");
     assert.ok(glow, level);
     assert.ok(glow.emissiveFactor[1] > 0.5, level);
@@ -97,6 +119,9 @@ test("los tres GLB traen Idle, Wave, la cara y el brillo", () => {
     for (const name of [...expressionTargets, ...VISEMES.map(visemeMorphName)]) {
       assert.ok(face.extras.targetNames.includes(name), `${level} ${name}`);
     }
-    assert.equal(gltf.skins[0].joints.length, 46, level);
+    const joints = gltf.skins[0].joints as number[];
+    assert.equal(joints.length, spec.joints, level);
+    const jointNames = joints.map((index) => gltf.nodes[index].name as string);
+    assert.equal(jointNames.includes("Halo"), level === "staff", level);
   }
 });

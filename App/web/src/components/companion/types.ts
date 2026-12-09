@@ -1,5 +1,5 @@
 import type { RefObject } from "react";
-import type { CompanionLod, LodPreference } from "./lod";
+import type { CompanionLod, CompanionVariant, LodPreference } from "./lod";
 import type { ExpressionInput, VisemeInput } from "./expressions";
 
 export type CompanionAnimation = "idle" | "wave";
@@ -28,9 +28,11 @@ export type CompanionAvatarProps = {
    * Wins over `audioLevel` while the ref is passed.
    */
   audioLevelRef?: RefObject<number | undefined>;
+  /** `base` picks a LOD. `staff` always loads the LOD0 outfit with the badge and halo. */
+  variant?: CompanionVariant;
   /** `auto` reads viewport, device memory, cores and Save-Data, then downloads one GLB. */
   lod?: LodPreference;
-  onReady?: (info: { lod: CompanionLod }) => void;
+  onReady?: (info: { lod: CompanionLod; variant: CompanionVariant }) => void;
   onWaveEnd?: () => void;
 };
 

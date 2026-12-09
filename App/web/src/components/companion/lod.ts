@@ -1,11 +1,21 @@
-/** One file per visit. The three GLBs share skeleton, clips and morph targets. */
+/** One file per visit. The base GLBs share skeleton, clips and morph targets. */
 export type CompanionLod = "high" | "medium" | "low";
 
+export type CompanionVariant = "base" | "staff";
+
 export const COMPANION_MODELS: Record<CompanionLod, string> = {
-  high: "/models/compa/compa_v1.glb",
-  medium: "/models/compa/compa_v1_lod1.glb",
-  low: "/models/compa/compa_v1_lod2.glb",
+  high: "/models/compa/compa_v2.glb",
+  medium: "/models/compa/compa_v2_lod1.glb",
+  low: "/models/compa/compa_v2_lod2.glb",
 };
+
+/** Staff outfit only ships as LOD0 (badge + floating Halo bone). */
+export const COMPANION_STAFF_MODEL = "/models/compa/compa_v2_staff.glb";
+
+export function companionModelUrl(variant: CompanionVariant, lod: CompanionLod): string {
+  if (variant === "staff") return COMPANION_STAFF_MODEL;
+  return COMPANION_MODELS[lod];
+}
 
 export type LodPreference = "auto" | CompanionLod;
 

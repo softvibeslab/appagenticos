@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { CompanionSlot } from "@/components/companion/CompanionSlot";
 import { VISEMES, type VisemeId } from "@/components/companion/expressions";
-import type { CompanionLod } from "@/components/companion/lod";
+import type { CompanionLod, CompanionVariant } from "@/components/companion/lod";
 import { Button } from "@/components/ui";
 
 function voiceLevel(seconds: number) {
@@ -24,6 +24,7 @@ export function CompanionDemo() {
   const [audioLevel, setAudioLevel] = useState(0);
   const [shownLevel, setShownLevel] = useState(0);
   const [voice, setVoice] = useState(false);
+  const [outfit, setOutfit] = useState<CompanionVariant>("base");
   const [lod, setLod] = useState<CompanionLod | null>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
   const levelRef = useRef<number | undefined>(undefined);
@@ -75,6 +76,7 @@ export function CompanionDemo() {
       <div className="mx-auto h-[28rem] w-full max-w-md">
         <CompanionSlot
           greet={greet}
+          variant={outfit}
           label="Compañero AgenticOS saludando"
           animation={loopWave ? "wave" : "idle"}
           waveSignal={waves}
@@ -97,11 +99,17 @@ export function CompanionDemo() {
             Mascota de AgenticOS. En Inicio saluda junto a tu nombre. Aquí puedes probar el saludo, la cara y un nivel de voz
             antes de conectar un agente.
           </p>
-          <p className="text-sm text-niebla">Detalle: {lod ?? "eligiendo…"}</p>
+          <p className="text-sm text-niebla">Detalle: {outfit === "staff" ? "staff · alto" : (lod ?? "eligiendo…")}</p>
         </header>
 
         <section className="space-y-4 rounded-[24px] border border-acero bg-grafito p-5">
           <div className="flex flex-wrap gap-3">
+            <Button type="button" variant={outfit === "base" ? "primary" : "secondary"} onClick={() => setOutfit("base")}>
+              Base
+            </Button>
+            <Button type="button" variant={outfit === "staff" ? "primary" : "secondary"} onClick={() => setOutfit("staff")}>
+              Staff
+            </Button>
             <Button type="button" onClick={() => { setLoopWave(false); setGreet(false); setWaves((value) => value + 1); }}>
               Saludar
             </Button>
