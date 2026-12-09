@@ -10,19 +10,23 @@ export function CompanionFallback({ label = "Cargando a Compañero…" }: { labe
   );
 }
 
-export function CompanionError({ onRetry }: { onRetry: () => void }) {
+export function CompanionError({ onRetry }: { onRetry?: () => void }) {
   return (
     <div className="grid h-full w-full place-items-center px-4 text-center" role="alert">
       <div className="max-w-xs space-y-3">
         <p className="text-sm text-blanco">No pude mostrar a Compañero.</p>
-        <p className="text-xs text-niebla">Hace falta WebGL, o el modelo no se pudo cargar.</p>
-        <button
-          type="button"
-          onClick={onRetry}
-          className="inline-flex min-h-11 items-center justify-center rounded-[12px] bg-verde px-4 font-display text-sm font-semibold text-negro hover:bg-menta"
-        >
-          Reintentar
-        </button>
+        <p className="text-xs text-niebla">
+          {onRetry ? "Hace falta WebGL, o el modelo no se pudo cargar." : "Este navegador no ofrece WebGL, así que Compañero no puede mostrarse."}
+        </p>
+        {onRetry && (
+          <button
+            type="button"
+            onClick={onRetry}
+            className="inline-flex min-h-11 items-center justify-center rounded-[12px] bg-verde px-4 font-display text-sm font-semibold text-negro hover:bg-menta"
+          >
+            Reintentar
+          </button>
+        )}
       </div>
     </div>
   );

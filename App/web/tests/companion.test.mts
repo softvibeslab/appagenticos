@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { COMPANION_MODELS, selectCompanionLod } from "../src/components/companion/lod.ts";
-import { canonicalViseme, expressionOverrides } from "../src/components/companion/expressions.ts";
+import { VISEMES, applyMorphOverrides, canonicalViseme, expressionOverrides, visemeMorphName } from "../src/components/companion/expressions.ts";
 
 function gltfJson(path: string) {
   const data = readFileSync(path);
@@ -61,15 +61,35 @@ test("visemas y mandíbula: el visema gana a la voz, jawOpen gana a ambos", () =
   assert.equal(clipKeepsSmile.eyeBlinkLeft, 1);
 });
 
+test("el suavizado llega al visema aunque el clip ponga el morph en cero cada frame", () => {
+  const dictionary = { jawOpen: 0 };
+  const influences = [0];
+  const memory = new Map<string, number>();
+  for (let frame = 0; frame < 40; frame += 1) {
+    influences[0] = 0;
+    applyMorphOverrides(dictionary, influences, { jawOpen: 1 }, memory, 0.2);
+  }
+  assert.ok(influences[0] > 0.95, `se quedó en ${influences[0]}`);
+
+  influences[0] = 0.35;
+  applyMorphOverrides(dictionary, influences, {}, memory, 0.2);
+  assert.equal(influences[0], 0.35);
+  assert.equal(memory.has("jawOpen"), false);
+});
+
 test("los tres GLB traen Idle, Wave, la cara y el brillo", () => {
+  const expressionTargets = ["jawOpen", "mouthOpen", "mouthSmile", "mouthSmileLeft", "mouthSmileRight", "eyeBlinkLeft", "eyeBlinkRight"];
   for (const [level, url] of Object.entries(COMPANION_MODELS)) {
     const gltf = gltfJson(`public${url}`);
     const clips = gltf.animations.map((clip: { name: string }) => clip.name).sort();
     assert.deepEqual(clips, ["Idle", "Wave"], level);
-    assert.ok(gltf.extensionsUsed?.includes("KHR_materials_emissive_strength"), level);
+    const glow = gltf.materials.find((material: { name: string }) => material.name === "Compa_Glow");
+    assert.ok(glow, level);
+    assert.ok(glow.emissiveFactor[1] > 0.5, level);
+    assert.ok(glow.extensions?.KHR_materials_emissive_strength?.emissiveStrength > 1, level);
     const face = gltf.meshes.find((mesh: { name: string }) => mesh.name === "Compa_Face");
     assert.ok(face, level);
-    for (const name of ["jawOpen", "mouthSmile", "eyeBlinkLeft", "viseme_aa", "viseme_sil"]) {
+    for (const name of [...expressionTargets, ...VISEMES.map(visemeMorphName)]) {
       assert.ok(face.extras.targetNames.includes(name), `${level} ${name}`);
     }
     assert.equal(gltf.skins[0].joints.length, 46, level);

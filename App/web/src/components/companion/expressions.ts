@@ -101,19 +101,33 @@ export function expressionOverrides(input: {
   return set;
 }
 
-/** Blend overridden morphs toward their targets. 1 snaps. Other channels are left alone. */
+/**
+ * Write overrides on top of whatever the clip just stored in `influences`.
+ * Smoothing remembers the previous override, because the mixer resets those
+ * channels every frame — blending from `influences` would stall around the first step.
+ * Names that disappear from `overrides` are left untouched and forgotten, so the
+ * clip (or a restored still pose) shows through again.
+ */
 export function applyMorphOverrides(
   dictionary: Record<string, number> | undefined,
   influences: ArrayLike<number> & { [index: number]: number },
   overrides: Record<string, number>,
+  memory: Map<string, number>,
   smoothing: number,
 ): void {
   if (!dictionary) return;
   const blend = clamp01(smoothing);
+  const active = new Set<string>();
   for (const [name, value] of Object.entries(overrides)) {
     const index = dictionary[name];
     if (index === undefined) continue;
-    const current = influences[index] ?? 0;
-    influences[index] = current + (value - current) * blend;
+    active.add(name);
+    const current = memory.has(name) ? memory.get(name)! : (influences[index] ?? 0);
+    const next = current + (value - current) * blend;
+    memory.set(name, next);
+    influences[index] = next;
+  }
+  for (const name of memory.keys()) {
+    if (!active.has(name)) memory.delete(name);
   }
 }

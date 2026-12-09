@@ -1,43 +1,80 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CompanionSlot } from "@/components/companion/CompanionSlot";
 import { VISEMES, type VisemeId } from "@/components/companion/expressions";
 import type { CompanionLod } from "@/components/companion/lod";
 import { Button } from "@/components/ui";
 
+function voiceLevel(seconds: number) {
+  const syllable = 0.5 + 0.5 * Math.sin(seconds * 8);
+  const phrase = 0.35 + 0.65 * Math.max(0, Math.sin(seconds * 1.6));
+  return Math.round(syllable * phrase * 100) / 100;
+}
+
 export function CompanionDemo() {
   const [waves, setWaves] = useState(0);
   const [loopWave, setLoopWave] = useState(false);
+  const [greet, setGreet] = useState(true);
   const [autoSmile, setAutoSmile] = useState(true);
   const [smile, setSmile] = useState(0.8);
   const [autoBlink, setAutoBlink] = useState(true);
   const [blink, setBlink] = useState(0);
   const [viseme, setViseme] = useState<VisemeId | "">("");
   const [audioLevel, setAudioLevel] = useState(0);
+  const [shownLevel, setShownLevel] = useState(0);
   const [voice, setVoice] = useState(false);
   const [lod, setLod] = useState<CompanionLod | null>(null);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const levelRef = useRef<number | undefined>(undefined);
 
   useEffect(() => {
-    if (!voice) return;
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const onChange = () => setReducedMotion(query.matches);
+    onChange();
+    query.addEventListener("change", onChange);
+    return () => query.removeEventListener("change", onChange);
+  }, []);
+
+  useEffect(() => {
+    if (!voice) {
+      levelRef.current = undefined;
+      return;
+    }
+    if (reducedMotion) {
+      levelRef.current = 0.45;
+      return;
+    }
     let frame = 0;
+    let lastPaint = 0;
     const started = performance.now();
     const tick = (now: number) => {
-      const t = (now - started) / 1000;
-      const syllable = 0.5 + 0.5 * Math.sin(t * 8);
-      const phrase = 0.35 + 0.65 * Math.max(0, Math.sin(t * 1.6));
-      setAudioLevel(Math.round(syllable * phrase * 100) / 100);
+      const level = voiceLevel((now - started) / 1000);
+      levelRef.current = level;
+      if (now - lastPaint > 120) {
+        lastPaint = now;
+        setShownLevel(level);
+      }
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [voice]);
+  }, [reducedMotion, voice]);
+
+  function stopVoice() {
+    levelRef.current = undefined;
+    setVoice(false);
+    setAudioLevel(0);
+    setShownLevel(0);
+  }
+
+  const sliderLevel = voice ? shownLevel : audioLevel;
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,28rem)_minmax(0,1fr)]">
       <div className="mx-auto h-[28rem] w-full max-w-md">
         <CompanionSlot
-          greet
+          greet={greet}
           label="Compañero AgenticOS saludando"
           animation={loopWave ? "wave" : "idle"}
           waveSignal={waves}
@@ -46,7 +83,8 @@ export function CompanionDemo() {
             blink: autoBlink ? undefined : blink,
           }}
           viseme={viseme ? { id: viseme, weight: 1 } : null}
-          audioLevel={voice || audioLevel > 0 ? audioLevel : undefined}
+          audioLevel={voice ? undefined : audioLevel > 0 ? audioLevel : undefined}
+          audioLevelRef={voice ? levelRef : undefined}
           onReady={({ lod: readyLod }) => setLod(readyLod)}
         />
       </div>
@@ -64,13 +102,33 @@ export function CompanionDemo() {
 
         <section className="space-y-4 rounded-[24px] border border-acero bg-grafito p-5">
           <div className="flex flex-wrap gap-3">
-            <Button type="button" onClick={() => { setLoopWave(false); setWaves((value) => value + 1); }}>
+            <Button type="button" onClick={() => { setLoopWave(false); setGreet(false); setWaves((value) => value + 1); }}>
               Saludar
             </Button>
-            <Button type="button" variant={loopWave ? "primary" : "secondary"} onClick={() => setLoopWave((value) => !value)}>
+            <Button
+              type="button"
+              variant={loopWave ? "primary" : "secondary"}
+              onClick={() => {
+                setGreet(false);
+                setLoopWave((value) => !value);
+              }}
+            >
               {loopWave ? "Volver a Idle" : "Repetir el saludo"}
             </Button>
-            <Button type="button" variant={voice ? "primary" : "secondary"} onClick={() => setVoice((value) => !value)}>
+            <Button
+              type="button"
+              variant={voice ? "primary" : "secondary"}
+              onClick={() => {
+                if (voice) stopVoice();
+                else {
+                  if (reducedMotion) {
+                    levelRef.current = 0.45;
+                    setShownLevel(0.45);
+                  }
+                  setVoice(true);
+                }
+              }}
+            >
               {voice ? "Detener voz de prueba" : "Simular voz"}
             </Button>
           </div>
@@ -105,15 +163,15 @@ export function CompanionDemo() {
 
           <Range
             label="Nivel de voz"
-            value={audioLevel}
+            value={sliderLevel}
             disabled={voice || viseme !== ""}
             onChange={(value) => {
-              setVoice(false);
+              stopVoice();
               setAudioLevel(value);
             }}
           />
           <p className="text-xs text-niebla">
-            El visema gana al nivel de voz. <code>jawOpen</code> en la prop <code>expression</code> gana a los dos. Con movimiento reducido, Compañero se queda quieto y sin bloom.
+            El visema gana al nivel de voz. <code>jawOpen</code> en la prop <code>expression</code> gana a los dos. Con movimiento reducido no hay saludo ni bloom; la boca sigue a los visemas y a la voz.
           </p>
         </section>
       </div>

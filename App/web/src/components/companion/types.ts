@@ -1,3 +1,4 @@
+import type { RefObject } from "react";
 import type { CompanionLod, LodPreference } from "./lod";
 import type { ExpressionInput, VisemeInput } from "./expressions";
 
@@ -21,6 +22,12 @@ export type CompanionAvatarProps = {
    * Pass `undefined` when no audio source is connected.
    */
   audioLevel?: number;
+  /**
+   * Sampled every frame. Use this instead of `audioLevel` when the level changes
+   * at display rate, so the page does not re-render on each sample.
+   * Wins over `audioLevel` while the ref is passed.
+   */
+  audioLevelRef?: RefObject<number | undefined>;
   /** `auto` reads viewport, device memory, cores and Save-Data, then downloads one GLB. */
   lod?: LodPreference;
   onReady?: (info: { lod: CompanionLod }) => void;

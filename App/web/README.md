@@ -43,7 +43,7 @@ src/
 
 ## Compañero (avatar 3D)
 
-El mascota **Compañero AgenticOS** vive en `src/components/companion`. La app es React, así que el visor es `@react-three/fiber` (con drei y un bloom de `@react-three/postprocessing`): hace falta cruzar Idle/Wave, pisar morph targets por frame y encender el verde emisivo. `<model-viewer>` no deja hacer eso con la misma precisión.
+La mascota **Compañero AgenticOS** vive en `src/components/companion`. La app es React, así que el visor es `@react-three/fiber` (con drei y un bloom de `@react-three/postprocessing`): hace falta cruzar Idle/Wave, pisar morph targets por frame y encender el verde emisivo. `<model-viewer>` no deja hacer eso con la misma precisión.
 
 `CompanionSlot` carga three.js solo en el cliente y solo en las rutas que lo pintan. El resto de la app no descarga el GLB.
 
@@ -63,7 +63,7 @@ import { CompanionSlot } from "@/components/companion/CompanionSlot";
 />
 ```
 
-- `animation` es `"idle"` (bucle) o `"wave"` (bucle). `greet` y `waveSignal` reproducen Wave una vez y vuelven a Idle; se ignoran si el sistema pide menos movimiento.
+- `animation` es `"idle"` (bucle) o `"wave"` (bucle). Con `"idle"`, `greet` y cada cambio de `waveSignal` reproducen Wave una vez y vuelven a Idle. Con `"wave"`, Wave se queda en bucle y esas señales no lo interrumpen. Si el sistema pide menos movimiento, no hay saludo.
 - Si omites `smile` o `blink`, manda el clip (Idle y Wave ya sonríen y parpadean). Un número de 0 a 1 los pisa.
 - `viseme.id` acepta `aa` o `viseme_aa` (también `PP`, `sil`, `E`…). Tiene prioridad sobre `audioLevel`.
 - `audioLevel` (0–1) abre `jawOpen` y `mouthOpen` cuando aún no hay un flujo de visemas. `expression.jawOpen` gana a los dos. Sirve para un lip-sync futuro; esta entrega no conecta un agente de voz.
@@ -77,7 +77,7 @@ Los GLB están en `public/models/compa/`:
 | `compa_v1_lod1.glb` | medio, 1 674 |
 | `compa_v1_lod2.glb` | bajo, 562 |
 
-Para cambiar el modelo, sustituye esos tres archivos (mismo esqueleto, clips `Idle` y `Wave`, malla `Compa_Face` con los morph targets) o edita las rutas en `src/components/companion/lod.ts`. El brillo usa `KHR_materials_emissive_strength`; three.js lo lee al cargar y el componente añade un bloom suave. Con `prefers-reduced-motion` se queda en un fotograma sonriente, sin saludo ni bloom.
+Para cambiar el modelo, sustituye esos tres archivos (mismo esqueleto, clips `Idle` y `Wave`, malla `Compa_Face` con los morph targets) o edita las rutas en `src/components/companion/lod.ts`. El brillo usa `KHR_materials_emissive_strength`; three.js lo lee al cargar y el componente añade un bloom suave. Con `prefers-reduced-motion` el cuerpo se queda en un fotograma sonriente, sin saludo ni bloom; la boca sigue a los visemas y al nivel de voz. Si el nivel cambia muchas veces por segundo, pásalo en `audioLevelRef` para no volver a pintar la página en cada muestra.
 
 Límites: el nivel de detalle se elige al montar (no cambia al redimensionar); sin WebGL se muestra un error con reintento; el lip-sync todavía no está unido a audio real.
 

@@ -91,9 +91,9 @@ body {
 /* Studio backdrop for Compañero. The canvas stays transparent; the green glow is the bloom pass. */
 .companion-stage {
   background:
-    radial-gradient(ellipse 50% 18% at 50% 88%, rgba(0, 0, 0, 0.55), transparent 72%),
-    radial-gradient(ellipse 80% 46% at 50% 108%, rgba(46, 245, 155, 0.1), transparent 62%),
-    linear-gradient(180deg, #1a2421 0%, #121816 58%, #0c100f 100%);
+    radial-gradient(ellipse 50% 18% at 50% 88%, color-mix(in srgb, var(--color-negro) 55%, transparent), transparent 72%),
+    radial-gradient(ellipse 80% 46% at 50% 108%, color-mix(in srgb, var(--color-verde) 10%, transparent), transparent 62%),
+    linear-gradient(180deg, var(--color-grafito-alto) 0%, var(--color-grafito) 58%, var(--color-negro) 100%);
 }
 
 /* Branded install surface: quiet, in-flow, no glow on the logo. */

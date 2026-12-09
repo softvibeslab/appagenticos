@@ -1,15 +1,15 @@
 "use client";
 
-import { Component, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Component, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import { Bloom, EffectComposer, ToneMapping } from "@react-three/postprocessing";
 import { ToneMappingMode } from "postprocessing";
 import { AnimationMixer, HalfFloatType, type Group, type Material, type Mesh, type MeshStandardMaterial, type Object3D, type SkinnedMesh } from "three";
 import { clone as cloneSkinned } from "three/addons/utils/SkeletonUtils.js";
-import { applyMorphOverrides, expressionOverrides } from "./expressions";
+import { stepCompanionFrame } from "./frame";
 import { COMPANION_MODELS, readLodSignals, selectCompanionLod, type CompanionLod } from "./lod";
-import { syncPlayback } from "./playback";
+import { playGreetingWave, syncBaseClip } from "./playback";
 import { CompanionError, CompanionFallback } from "./CompanionFallback";
 import type { CompanionAvatarProps } from "./types";
 
@@ -56,12 +56,13 @@ type ModelProps = {
   expression: CompanionAvatarProps["expression"];
   viseme: CompanionAvatarProps["viseme"];
   audioLevel: number | undefined;
+  audioLevelRef: RefObject<number | undefined> | undefined;
   reducedMotion: boolean;
   onReady: () => void;
   onWaveEnd: () => void;
 };
 
-function CompaModel({ url, animation, waveToken, expression, viseme, audioLevel, reducedMotion, onReady, onWaveEnd }: ModelProps) {
+function CompaModel({ url, animation, waveToken, expression, viseme, audioLevel, audioLevelRef, reducedMotion, onReady, onWaveEnd }: ModelProps) {
   const gltf = useGLTF(url);
   const model = useMemo(() => {
     const cloned = cloneSkinned(gltf.scene) as Group;
@@ -73,23 +74,37 @@ function CompaModel({ url, animation, waveToken, expression, viseme, audioLevel,
   const invalidate = useThree((state) => state.invalidate);
   const onWaveEndRef = useRef(onWaveEnd);
   const announced = useRef(false);
+  const playedWave = useRef(0);
+  const morphMemory = useRef(new Map<string, number>());
+  const stillPose = useRef<Float32Array | null>(null);
 
   useEffect(() => {
     onWaveEndRef.current = onWaveEnd;
   }, [onWaveEnd]);
 
   useLayoutEffect(() => {
-    return syncPlayback({
+    stillPose.current = null;
+    return syncBaseClip({
       mixer,
       clips: gltf.animations,
       root: model,
       animation,
       reducedMotion,
-      waveToken,
       invalidate,
+    });
+  }, [animation, gltf.animations, invalidate, mixer, model, reducedMotion]);
+
+  useLayoutEffect(() => {
+    if (waveToken === 0 || playedWave.current === waveToken) return;
+    if (reducedMotion || animation !== "idle") return;
+    playedWave.current = waveToken;
+    return playGreetingWave({
+      mixer,
+      clips: gltf.animations,
+      root: model,
       onWaveEnd: () => onWaveEndRef.current(),
     });
-  }, [animation, gltf.animations, invalidate, mixer, model, reducedMotion, waveToken]);
+  }, [animation, gltf.animations, mixer, model, reducedMotion, waveToken]);
 
   useLayoutEffect(() => {
     if (announced.current) return;
@@ -102,11 +117,18 @@ function CompaModel({ url, animation, waveToken, expression, viseme, audioLevel,
   }, [audioLevel, expression, invalidate, viseme]);
 
   useFrame((_, delta) => {
-    if (!reducedMotion) mixer.update(Math.min(delta, 0.05));
-    if (!face?.morphTargetDictionary || !face.morphTargetInfluences) return;
-    const overrides = expressionOverrides({ expression, viseme, audioLevel });
-    const smoothing = reducedMotion ? 1 : 1 - Math.exp(-Math.min(delta, 0.05) * 14);
-    applyMorphOverrides(face.morphTargetDictionary, face.morphTargetInfluences, overrides, smoothing);
+    stepCompanionFrame({
+      face,
+      mixer,
+      delta,
+      reducedMotion,
+      stillPose,
+      morphMemory: morphMemory.current,
+      expression,
+      viseme,
+      audioLevel,
+      audioLevelRef,
+    });
   }, 0.5);
 
   // Origin is at the feet and the mesh faces +Z, so the camera sits on +Z.
@@ -189,6 +211,7 @@ export function CompanionAvatar({
   expression,
   viseme,
   audioLevel,
+  audioLevelRef,
   lod: lodPreference = "auto",
   onReady,
   onWaveEnd,
@@ -196,11 +219,13 @@ export function CompanionAvatar({
   const lod = useState(() => selectCompanionLod(readLodSignals(lodPreference)))[0];
   const url = COMPANION_MODELS[lod];
   const [reducedMotion, setReducedMotion] = useState(prefersReducedMotion);
-  const [webgl] = useState(webglAvailable);
+  const [webgl, setWebgl] = useState(webglAvailable);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  const waveToken = (greet ? 1 : 0) + waveSignal;
+  const greetSeen = useRef(greet);
+  const signalSeen = useRef(waveSignal);
+  const [waveToken, setWaveToken] = useState(() => (greet ? 1 : 0));
   const onReadyProp = useRef(onReady);
   const onWaveEndProp = useRef(onWaveEnd);
 
@@ -210,6 +235,14 @@ export function CompanionAvatar({
   }, [onReady, onWaveEnd]);
 
   useEffect(() => {
+    const greetEdge = greet && !greetSeen.current;
+    greetSeen.current = greet;
+    const signalEdge = waveSignal !== signalSeen.current;
+    signalSeen.current = waveSignal;
+    if (greetEdge || signalEdge) setWaveToken((value) => value + 1);
+  }, [greet, waveSignal]);
+
+  useEffect(() => {
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
     const onChange = () => setReducedMotion(query.matches);
     query.addEventListener("change", onChange);
@@ -217,7 +250,12 @@ export function CompanionAvatar({
   }, []);
 
   function retry() {
+    if (!webglAvailable()) {
+      setWebgl(false);
+      return;
+    }
     useGLTF.clear(url);
+    setWebgl(true);
     setFailed(false);
     setReady(false);
     setAttempt((value) => value + 1);
@@ -229,11 +267,10 @@ export function CompanionAvatar({
       data-testid="companion-avatar"
       data-state={failed || !webgl ? "error" : ready ? "ready" : "loading"}
       data-lod={lod}
-      role="img"
-      aria-label={label}
     >
       {webgl && !failed && (
         <ModelBoundary resetKey={attempt} onError={() => setFailed(true)}>
+          <div className="absolute inset-0" role="img" aria-label={label}>
           <Canvas
             key={attempt}
             flat
@@ -265,10 +302,11 @@ export function CompanionAvatar({
               <CompaModel
                 url={url}
                 animation={animation}
-                waveToken={reducedMotion ? 0 : waveToken}
+                waveToken={waveToken}
                 expression={expression}
                 viseme={viseme}
                 audioLevel={audioLevel}
+                audioLevelRef={audioLevelRef}
                 reducedMotion={reducedMotion}
                 onReady={() => {
                   setReady(true);
@@ -279,10 +317,11 @@ export function CompanionAvatar({
             </Suspense>
             <Glow lod={lod} enabled={!reducedMotion} />
           </Canvas>
+          </div>
         </ModelBoundary>
       )}
       {webgl && !failed && !ready && <div className="absolute inset-0"><CompanionFallback /></div>}
-      {(!webgl || failed) && <CompanionError onRetry={retry} />}
+      {(!webgl || failed) && <CompanionError onRetry={webgl ? retry : undefined} />}
     </div>
   );
 }
